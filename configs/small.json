@@ -1,0 +1,16 @@
+{
+  "vocab_size": 260,
+  "block_size": 256,
+  "n_layer": 4,
+  "n_head": 4,
+  "n_embd": 256,
+  "dropout": 0.1,
+  "batch_size": 8,
+  "gradient_accumulation_steps": 4,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.1,
+  "warmup_steps": 20,
+  "eval_interval": 50,
+  "eval_batches": 10,
+  "seed": 42
+}
