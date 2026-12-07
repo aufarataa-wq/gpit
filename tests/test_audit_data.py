@@ -33,7 +33,7 @@ class DatasetAuditTests(unittest.TestCase):
             chats.write_text(json.dumps({"messages": [
                 {"role": "user", "content": "Kenapa langit tampak biru?"},
                 {"role": "assistant", "content": "Karena hamburan Rayleigh membuat cahaya biru lebih tersebar."}
-            ]}, ensure_ascii=False) + "\\n", encoding="utf-8")
+            ]}, ensure_ascii=False) + "\n", encoding="utf-8")
             manifest = root / "manifest.json"
             manifest.write_text(json.dumps({"sources": [{
                 "path": str(chats), "purpose": "conversational_sft", "origin": "test",
