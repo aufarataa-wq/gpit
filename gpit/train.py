@@ -2,7 +2,7 @@
 import argparse, json, random
 from pathlib import Path
 import torch
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader
 from gpit.data import NextTokenDataset, load_approved_text
 from gpit.model import GPITConfig, GPITModel
 from gpit.tokenizer import ByteTokenizer
@@ -13,10 +13,10 @@ def main():
     s=json.loads(Path(a.config).read_text(encoding='utf-8')); random.seed(s['seed']); torch.manual_seed(s['seed'])
     if torch.cuda.is_available(): torch.cuda.manual_seed_all(s['seed'])
     device=torch.device('cuda' if torch.cuda.is_available() else 'cpu'); ids=ByteTokenizer().encode(load_approved_text(a.manifest))
-    ds=NextTokenDataset(ids,s['block_size']); nv=max(1,int(len(ds)*0.05)); nt=len(ds)-nv
-    if nt < 1: raise ValueError('Corpus too small for train/validation split')
-    train_ds,val_ds=random_split(ds,[nt,nv]); train=DataLoader(train_ds,batch_size=s['batch_size'],shuffle=True,drop_last=True); val=DataLoader(val_ds,batch_size=s['batch_size'])
-    if not len(train): raise ValueError('Not enough examples for one training batch')
+    split=int(len(ids)*0.95); train_ids,val_ids=ids[:split],ids[split:]
+    train_ds=NextTokenDataset(train_ids,s['block_size']); val_ds=NextTokenDataset(val_ids,s['block_size'])
+    train=DataLoader(train_ds,batch_size=s['batch_size'],shuffle=True,drop_last=True); val=DataLoader(val_ds,batch_size=s['batch_size'])
+    if not len(train): raise ValueError('Not enough training examples for one full batch')
     cfg=GPITConfig(**{k:s[k] for k in ('vocab_size','block_size','n_layer','n_head','n_embd','dropout')}); model=GPITModel(cfg).to(device)
     opt=torch.optim.AdamW(model.parameters(),lr=s['learning_rate'],weight_decay=s['weight_decay']); start=0
     if a.resume:
