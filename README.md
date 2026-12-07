@@ -1,47 +1,70 @@
 # GPIT
 
-GPIT is an experimental Indonesian-first decoder-only Transformer language model implemented in PyTorch and initialized from random weights.
+GPIT is an Indonesian-first, decoder-only Transformer language model built from random initialization. The project is deliberately developing a small model first, with conversational behavior as the target rather than a benchmark-only question-answering demo.
 
-**Status:** research scaffold. No trained checkpoint is included and no training run is claimed as completed.
+**Status:** conversational training pipeline and qualitative evaluation tools are implemented. No approved production corpus, completed pretraining run, conversational fine-tuning run, or trained checkpoint is claimed yet. Randomly initialized weights do not provide useful general knowledge by themselves.
 
-## Included
-- UTF-8 byte tokenizer (256 byte values plus four reserved IDs).
-- Causal decoder Transformer, pretraining, instruction fine-tuning, evaluation and generation scripts.
-- Dataset manifest that blocks sources without documented approval.
-- Unit tests and a GitHub Actions test workflow.
+## Small-model design
 
-## Dataset approval is mandatory
-Register each pretraining or instruction-tuning source in data/manifest.json. Every source entry must include:
-- path: local file path;
-- origin: where the material came from;
-- license: applicable license or permission basis;
-- evidence: a reference to the license/permission evidence;
-- reviewed_by: reviewer identification (do not put private contact details in Git);
-- reviewer_role: exactly qualified_adult;
-- permission_scope: a list that explicitly includes model_training;
-- approved: true only after the review is complete.
+- Approximately 12-13 million parameters with the current small configuration (6 Transformer blocks, 6 attention heads, 384 hidden dimensions).
+- 512-token context window for the initial experiment.
+- SentencePiece subword tokenizer with explicit system, user, assistant, and turn-end tokens. This is substantially more practical for Indonesian than representing every UTF-8 byte as a separate token.
+- Causal attention, tied input/output embeddings, masked assistant-only conversational loss, gradient clipping, checkpointing, and validation loss.
+- Interactive chat CLI with conversation history, end-of-turn stopping, top-k/top-p sampling, and repetition penalty.
 
-The loader enforces these fields and refuses unapproved data. A qualified adult must verify that the source terms actually permit downloading, processing, and model training. Public availability alone is not permission. Do not add private messages, personal data, or unlicensed copyrighted works. Do not commit datasets or checkpoints to Git. Keep permission documents securely outside the repository where appropriate.
+The initial size is intended for research and iteration on a Tesla T4, not frontier-level intelligence. More parameters do not compensate for weak data or poor evaluation.
 
-## Training
-Install requirements, prepare the approved corpus, and run a short smoke experiment:
+## Learning to talk with people
+
+GPIT uses two distinct learning stages:
+
+1. **Language pretraining:** learn Indonesian word patterns, grammar, facts, explanations, and general text structure from an approved broad corpus.
+2. **Conversational fine-tuning:** learn how to respond to natural human messages using complete multi-turn conversations. The training objective masks user/system text and calculates supervised loss on assistant responses and turn-ending markers only.
+
+The conversation format is JSONL, one conversation per line:
+
+    {"messages":[{"role":"user","content":"Aku bingung kenapa hujan bisa turun."},{"role":"assistant","content":"Uap air mendingin dan mengembun menjadi tetes air di awan. Ketika cukup berat, tetes air jatuh sebagai hujan."},{"role":"user","content":"Lalu kenapa awan tidak langsung jatuh?"},{"role":"assistant","content":"Karena tetes air di awan sangat kecil dan ditahan oleh gerakan udara. Ketika tetes-tetes itu bergabung dan membesar, barulah lebih mudah jatuh."}]}
+
+This is only a schema example, not an approved training sample. Read docs/conversation-data.md for the dataset standard. The dataset should include casual conversation, open-ended questions, explanations, practical help, follow-up turns, clarification, context retention, uncertainty, and safe refusals. Do not make it mostly school exercises, multiple-choice items, or isolated FAQ pairs.
+
+## Dataset permission gate
+
+Every training source must be listed in the local data/manifest.json and include path, origin, license, evidence, reviewed_by, reviewer_role, permission_scope including model_training, and approved=true. The code requires qualified_adult review. Public availability is not proof of training permission. Do not use private chats, personal data, credentials, or unlicensed copyrighted content. Keep datasets, permission evidence, tokenizer files, and checkpoints out of Git unless the relevant rights and privacy requirements have been explicitly reviewed.
+
+## Setup and training
 
     python -m venv .venv
     pip install -r requirements.txt
-    python -m gpit.train --config configs/small.json --steps 20
 
-The small config is intended for initial experiments. A Tesla T4 can run small-scale experiments, not frontier-scale training. One million words is only an initial dataset target and does not guarantee useful model quality. Validation data is split contiguously from the end of the corpus to reduce leakage from overlapping next-token windows.
+Pretrain from the approved broad text corpus:
 
-Fine-tune on a separately approved JSONL file:
+    python -m gpit.train --config configs/small.json --steps 1000
 
-    python -m gpit.finetune --checkpoint checkpoints/latest.pt --data data/instructions.jsonl
+This creates checkpoints/tokenizer.model and checkpoints/latest.pt. Use a larger number of steps only after inspecting loss and the quality of the data. Resume from a checkpoint with --resume checkpoints/latest.pt.
 
-Evaluate and generate:
+Fine-tune on separately approved multi-turn conversations:
 
-    python -m gpit.evaluate --checkpoint checkpoints/latest.pt --data data/heldout.txt
-    python -m gpit.generate --checkpoint checkpoints/latest.pt --prompt 'Halo, GPIT:'
+    python -m gpit.finetune --checkpoint checkpoints/latest.pt --data data/conversations.jsonl --steps 1000
 
-Every training data file, including instruction data, must be listed in the manifest with the required approval fields.
+Start an interactive conversation:
 
-## Limitations
-This is research software, not a production-ready or safety-certified assistant. Outputs may be inaccurate, biased, or unsafe. Evaluate carefully before any integration or public deployment. The source code is MIT licensed; that license does not grant rights to datasets added by users.
+    python -m gpit.generate --checkpoint checkpoints/conversational.pt
+
+Run the qualitative general-question set:
+
+    python -m gpit.evaluate_chat --checkpoint checkpoints/conversational.pt
+
+The qualitative benchmark covers casual chat, explanations, follow-up context, practical help, ambiguity, planning, uncertainty, and writing assistance. Review the generated answers for factuality, relevance, naturalness, context retention, and safe behavior. A lower token loss alone does not prove the model can answer people well.
+
+## Hardware and realistic expectations
+
+The small configuration is designed to make initial experiments practical on a Tesla T4. Actual speed and memory use depend on dataset, batch size, sequence length, and runtime. One million words is a useful early corpus milestone, not a guarantee of useful general conversation. A small model trained from scratch on a limited corpus will remain limited; quality depends heavily on the breadth, correctness, permission status, and diversity of the data.
+
+## Tests and limitations
+
+Run checks with:
+
+    python -m compileall -q gpit tests
+    python -m unittest discover -s tests -v
+
+GPIT is experimental research software, not a production-ready or safety-certified assistant. Generated answers can be inaccurate or unsafe. Evaluate thoroughly before integration or public release. The source code license does not grant rights to datasets added by users.
