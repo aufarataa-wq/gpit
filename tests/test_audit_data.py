@@ -58,6 +58,33 @@ class DatasetAuditTests(unittest.TestCase):
             report = audit_manifest(manifest)
             self.assertIn("possible_email", report["sources"][0]["privacy_flags"])
 
+    def test_approved_flag_with_placeholder_evidence_is_blocked(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            corpus = root / "corpus.txt"
+            corpus.write_text("Teks bahasa Indonesia untuk pengujian dataset.", encoding="utf-8")
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({"sources": [{
+                "path": str(corpus), "purpose": "pretraining", "origin": "https://example.org/source",
+                "license": "pending", "evidence": "pending", "reviewed_by": "pending",
+                "reviewer_role": "qualified_adult", "permission_scope": ["model_training"],
+                "approved": True
+            }]}), encoding="utf-8")
+            report = audit_manifest(manifest)
+            self.assertFalse(report["training_ready"])
+            issues = report["blocking_issues"][0]["issues"]
+            self.assertIn("missing_or_placeholder_metadata:license", issues)
+            self.assertIn("missing_or_placeholder_metadata:evidence", issues)
+            self.assertIn("missing_or_placeholder_metadata:reviewed_by", issues)
+
+    def test_non_object_source_is_reported_not_crashed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            manifest = Path(folder) / "manifest.json"
+            manifest.write_text(json.dumps({"sources": ["not-an-object"]}), encoding="utf-8")
+            report = audit_manifest(manifest)
+            self.assertFalse(report["training_ready"])
+            self.assertIn("source_entry_must_be_object", report["sources"][0]["issues"])
+
 
 if __name__ == "__main__":
     unittest.main()
