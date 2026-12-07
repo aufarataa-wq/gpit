@@ -3,6 +3,7 @@
   "sources": [
     {
       "path": "data/your_corpus.txt",
+      "purpose": "pretraining",
       "origin": "REPLACE_WITH_ORIGINAL_SOURCE",
       "license": "REPLACE_WITH_LICENSE_OR_WRITTEN_PERMISSION",
       "evidence": "REPLACE_WITH_PRIVATE_EVIDENCE_REFERENCE",
@@ -13,6 +14,7 @@
     },
     {
       "path": "data/conversations.jsonl",
+      "purpose": "conversational_sft",
       "origin": "REPLACE_WITH_ORIGINAL_CONVERSATION_SOURCE",
       "license": "REPLACE_WITH_LICENSE_OR_WRITTEN_PERMISSION",
       "evidence": "REPLACE_WITH_PRIVATE_EVIDENCE_REFERENCE",
