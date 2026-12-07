@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import torch
 from torch.utils.data import Dataset
+from gpit.audit_data import _metadata_issues
 
 ROLE_TOKENS={"system":"<|system|>","user":"<|user|>","assistant":"<|assistant|>"}
 VALID_PURPOSES={"pretraining","conversational_sft"}
@@ -14,13 +15,13 @@ def approved_source(path,manifest_path="data/manifest.json",expected_purpose=Non
     for item in manifest.get("sources",[]):
         if expected_purpose and item.get("purpose")!=expected_purpose: continue
         if Path(item.get("path",".")).resolve()!=target: continue
-        required=("path","purpose","origin","license","evidence","reviewed_by","reviewer_role","permission_scope")
-        missing=[key for key in required if not item.get(key)]
-        if missing: raise ValueError(f"Source missing {missing}: {item.get('path','<unknown>')}")
+        issues = _metadata_issues(item)
+        if issues:
+            raise PermissionError(
+                f"Dataset approval metadata is incomplete or invalid for {item.get('path', '<unknown>')}: "
+                + ", ".join(issues)
+            )
         if item["purpose"] not in VALID_PURPOSES: raise ValueError(f"Unsupported dataset purpose: {item['purpose']}")
-        if item.get("reviewer_role")!="qualified_adult": raise PermissionError("Dataset approval must be reviewed by a qualified adult")
-        if not isinstance(item.get("permission_scope"),list) or "model_training" not in item["permission_scope"]: raise PermissionError("Permission evidence must explicitly cover model_training")
-        if item.get("approved") is not True: raise PermissionError(f"Dataset source is not approved: {item['path']}")
         if not target.is_file(): raise FileNotFoundError(f"Dataset file not found: {target}")
         return target
     purpose_note=f" for purpose {expected_purpose}" if expected_purpose else ""
