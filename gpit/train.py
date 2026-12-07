@@ -13,14 +13,15 @@ def main():
     s=json.loads(Path(a.config).read_text(encoding='utf-8')); random.seed(s['seed']); torch.manual_seed(s['seed'])
     if torch.cuda.is_available(): torch.cuda.manual_seed_all(s['seed'])
     device=torch.device('cuda' if torch.cuda.is_available() else 'cpu'); text=load_approved_text(a.manifest); out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
+    split_char=int(len(text)*0.95); train_text,val_text=text[:split_char],text[split_char:]
     tokenizer_path=out/'tokenizer.model'
     if a.resume:
         state=torch.load(a.resume,map_location='cpu',weights_only=False); tokenizer_path=Path(state['tokenizer_path'])
         if not tokenizer_path.is_file(): raise FileNotFoundError(f"Checkpoint tokenizer missing: {tokenizer_path}")
         tokenizer=GPITTokenizer(tokenizer_path)
-    else: tokenizer=GPITTokenizer.train(text,tokenizer_path,s.get('vocab_size',4000))
-    ids=tokenizer.encode(text); split=int(len(ids)*0.95)
-    train_ds=NextTokenDataset(ids[:split],s['block_size']); val_ds=NextTokenDataset(ids[split:],s['block_size'])
+    else: tokenizer=GPITTokenizer.train(train_text,tokenizer_path,s.get('vocab_size',4000))
+    train_ids=tokenizer.encode(train_text); val_ids=tokenizer.encode(val_text)
+    train_ds=NextTokenDataset(train_ids,s['block_size']); val_ds=NextTokenDataset(val_ids,s['block_size'])
     train=DataLoader(train_ds,batch_size=s['batch_size'],shuffle=True,drop_last=True); val=DataLoader(val_ds,batch_size=s['batch_size'])
     if not len(train): raise ValueError('Not enough approved corpus for one full training batch')
     cfg=GPITConfig(vocab_size=tokenizer.vocab_size,**{k:s[k] for k in ('block_size','n_layer','n_head','n_embd','dropout')}); model=GPITModel(cfg).to(device)
