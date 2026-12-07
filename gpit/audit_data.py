@@ -12,9 +12,9 @@ from pathlib import Path
 
 REQUIRED = ("path", "purpose", "origin", "license", "evidence", "reviewed_by",
             "reviewer_role", "permission_scope")
-WORD_RE = re.compile(r"[^\\W_]+(?:['’][^\\W_]+)*", re.UNICODE)
-EMAIL_RE = re.compile(r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", re.I)
-PHONE_RE = re.compile(r"(?<!\\w)(?:\\+?62|0)\\d[\\d .()-]{7,}\\d(?!\\w)")
+WORD_RE = re.compile(r"[^\W_]+(?:['’][^\W_]+)*", re.UNICODE)
+EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
+PHONE_RE = re.compile(r"(?<!\w)(?:\+?62|0)\d[\d .()-]{7,}\d(?!\w)")
 
 
 def word_count(text):
@@ -137,7 +137,7 @@ def main():
     try:
         report = audit_manifest(args.manifest)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
-        parser.exit(2, f"Dataset audit failed: {exc}\\n")
+        parser.exit(2, f"Dataset audit failed: {exc}\n")
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
