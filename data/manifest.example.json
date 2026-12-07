@@ -10,7 +10,17 @@
       "reviewer_role": "",
       "permission_scope": [],
       "approved": false
+    },
+    {
+      "path": "data/conversations.jsonl",
+      "origin": "REPLACE_WITH_ORIGINAL_CONVERSATION_SOURCE",
+      "license": "REPLACE_WITH_LICENSE_OR_WRITTEN_PERMISSION",
+      "evidence": "REPLACE_WITH_PRIVATE_EVIDENCE_REFERENCE",
+      "reviewed_by": "REPLACE_WITH_REVIEWER_REFERENCE",
+      "reviewer_role": "",
+      "permission_scope": [],
+      "approved": false
     }
   ],
-  "instructions": "Template only. Do not change approved to true until a qualified adult has verified that the source terms permit model training."
+  "instructions": "Template only. Keep approved false until a qualified adult verifies that each source's terms permit model training. Do not put private evidence or personal contact details in Git."
 }
