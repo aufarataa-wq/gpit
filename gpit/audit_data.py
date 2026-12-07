@@ -37,7 +37,7 @@ def _metadata_issues(source):
         return ["source_entry_must_be_object"]
     for key in REQUIRED:
         value = source.get(key)
-        if value is None or value == "" or (isinstance(value, str) and value.strip().lower() in PLACEHOLDERS):
+        if value is None or value == "" or (isinstance(value, str) and (value.strip().lower() in PLACEHOLDERS or value.strip().lower().startswith(("replace_with", "todo:", "tbd:")))):
             issues.append("missing_or_placeholder_metadata:" + key)
     if source.get("purpose") not in ("pretraining", "conversational_sft"):
         issues.append("invalid_purpose")
