@@ -1,0 +1,8 @@
+{"category":"casual","messages":[{"role":"user","content":"Hai, lagi apa?"}]}
+{"category":"explanation","messages":[{"role":"user","content":"Jelaskan kenapa langit terlihat biru dengan bahasa sederhana."}]}
+{"category":"follow_up","messages":[{"role":"user","content":"Apa itu energi terbarukan?"},{"role":"assistant","content":"Energi terbarukan berasal dari sumber alam yang dapat pulih, seperti matahari, angin, dan aliran air."},{"role":"user","content":"Apa bedanya dengan bahan bakar fosil?"}]}
+{"category":"practical_help","messages":[{"role":"user","content":"Aku punya banyak tugas dan bingung mulai dari mana. Bagaimana menyusunnya?"}]}
+{"category":"clarification","messages":[{"role":"user","content":"Apakah itu aman dilakukan?"}]}
+{"category":"reasoning","messages":[{"role":"user","content":"Aku punya waktu dua jam untuk belajar tiga mata pelajaran. Bantu buat rencana yang realistis."}]}
+{"category":"uncertainty","messages":[{"role":"user","content":"Siapa yang memenangkan pertandingan yang baru saja selesai tadi?"}]}
+{"category":"writing","messages":[{"role":"user","content":"Bantu aku menulis pesan sopan untuk meminta penjelasan ulang kepada guru."}]}
