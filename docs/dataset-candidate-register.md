@@ -31,6 +31,32 @@ Research snapshot: 2026-12-07. This is a preliminary source inventory, not legal
 - GPIT suitability: potentially useful as a small task-oriented evaluation slice, not as the main source for broad natural conversation. Keep it out of general SFT until the upstream rights review is complete.
 - Status: **not approved for GPIT**.
 
+### 4. Indonesian Wikipedia archive (large candidate)
+
+- Source: https://huggingface.co/datasets/sabilmakbar/indo_wiki
+- Dataset card declares CC BY-SA 3.0 and GFDL. Its Indonesian-only deduplicated split reports 654,287 records and about 1.10 GB of dataset data; this is a storage-size figure, not a word count.
+- Records expose article URL, title, and text. The repository describes deduplication and preprocessing, but the card does not establish per-record revision-level provenance in the same way as the smaller rights-cleared subset.
+- Important conditions: review both CC BY-SA 3.0 and GFDL obligations, attribution, share-alike implications, upstream Wikimedia terms, exact revision/provenance availability, and whether the intended model-training and distribution setup complies.
+- GPIT suitability: promising large Indonesian pretraining candidate if the qualified adult review clears the exact data split and obligations. It is encyclopedic text, not natural conversation, so it cannot replace conversational SFT data.
+- Status: **not approved; human and provenance review required**.
+
+### 5. Cleanesia Indonesian text corpus
+
+- Source: https://huggingface.co/datasets/ripkiiiii/cleanesia
+- Dataset card declares CC0-1.0 and reports 70,587 documents / 36,468,751 words.
+- The card lists mixed source domains: encyclopedia, legal documents, news, and web. Previewed records include local-government legal documents; the card also names Wikipedia, CulturaX (mC4 + OSCAR), JDIH, and press releases.
+- Critical limitation: a repository-level CC0 label does not automatically prove that every upstream document can be relicensed or used for model training. The card's mixed-source provenance needs per-source and, where necessary, per-record rights review. News and ordinary web text are not automatically free to reuse.
+- GPIT suitability: potentially large enough for the word-count target, but **do not download into the training corpus or use for training** until the source-level rights and privacy review is complete. If rights cannot be established, exclude the affected records.
+- Status: **deferred / not approved**.
+
+### 6. Indonesian dialogue scenarios
+
+- Source: https://huggingface.co/datasets/LorthGyu/indonesian-dialogue-scenarios
+- Dataset card declares MIT and shows 285 rows in the current viewer. It contains short scenario-based dialogues in casual Indonesian.
+- Limitations: small, narrow scenario coverage; one dominant casual tone; visible examples include specific businesses/places and health-related conversation content. The card describes the data as manually authored with LLM assistance, but detailed provenance and review of generated content are still needed.
+- GPIT suitability: possible small supplementary SFT/evaluation candidate after confirming creator rights, generation workflow, factuality, privacy, and MIT terms. Not a primary general conversation corpus.
+- Status: **not approved**.
+
 ## Sources not selected for the first GPIT corpus
 
 ### SEACrowd Indonesiannmt
