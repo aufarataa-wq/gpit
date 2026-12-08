@@ -2,7 +2,11 @@
 
 **Purpose:** Copy-ready clarification requests for an adult project supervisor to review and send to the maintainers or rights holders of the six candidate source groups in `sansaks/dataset_indonesia`.
 
-**Status:** Drafts only. No message has been sent. All six source groups remain **HOLD** and are not approved for training.
+**Status:** The project owner reports that all six clarification requests have been sent. The exact sent dates and message URLs have not yet been independently recorded in the repository, and no maintainer response or legal approval is verified here. All six source groups remain **HOLD** and are not approved for training. Track communications in [the dataset-maintainer communication tracker](dataset-maintainer-communication-tracker.md).
+
+## Communication status
+
+The six requests are reported as sent by the project owner. This document does not independently prove delivery, receipt, or a maintainer response. Add dates and public response links to `docs/dataset-maintainer-communication-tracker.md` as they become available. Keep private correspondence outside Git.
 
 ## Instructions for the adult sender
 
