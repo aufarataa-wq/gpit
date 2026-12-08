@@ -2,7 +2,7 @@
 
 **Purpose:** Track clarification requests and evidence received for the six source groups declared by `sansaks/dataset_indonesia`.
 
-**Current project state:** All six requests are reported by the project owner as sent. The sending dates and public discussion/email references have not yet been independently recorded in this repository. No maintainer response or legal approval is verified by this tracker. **All six source groups remain HOLD and must stay excluded from training.**
+**Latest public check:** 2026-12-08 (Asia/Jakarta). One maintainer reply was found for the synthetic-data subset. The other accessible public channels showed no relevant clarification response during this check. The Azzindani discussion page could not be retrieved reliably, and private Mendeley email cannot be inspected here. **All six source groups remain HOLD and must stay excluded from training.**
 
 This is an administrative evidence log, not legal advice or a legal determination. A sent message is not permission. A maintainer reply is evidence to review, not automatic approval.
 
@@ -10,14 +10,42 @@ This is an administrative evidence log, not legal advice or a legal determinatio
 
 | # | Source group | Official project page / contact route | Request status | Sent date (UTC) | Response status | Evidence reference |
 |---|---|---|---|---|---|---|
-| 1 | Azzindani / Indonesian_Regulation_QA | https://huggingface.co/datasets/Azzindani/Indonesian_Regulation_QA | Reported sent by project owner; not independently verified | Not recorded | No response recorded | Add public discussion URL or private evidence reference |
-| 2 | Mendeley SNLI Indo | https://data.mendeley.com/datasets/k4tjhzs2gd/1 | Reported sent by project owner; not independently verified | Not recorded | No response recorded | Add sent-email record/private evidence reference |
-| 3 | IndoNLP Cendol Collection v2 | https://huggingface.co/datasets/indonlp/cendol_collection_v2 | Reported sent by project owner; not independently verified | Not recorded | No response recorded | Add public discussion URL or private evidence reference |
-| 4 | indonesian-nlp / wikipedia-id | https://huggingface.co/datasets/indonesian-nlp/wikipedia-id | Reported sent by project owner; not independently verified | Not recorded | No response recorded | Add public discussion URL or private evidence reference |
-| 5 | Synthetic records / `project_synthetic_generator` label | https://huggingface.co/datasets/sansaks/dataset_indonesia | Reported sent by project owner; not independently verified | Not recorded | No response recorded | Add public discussion URL or private evidence reference; ask maintainer to identify actual generator |
-| 6 | sabilmakbar / indo_wiki | https://huggingface.co/datasets/sabilmakbar/indo_wiki | Reported sent by project owner; not independently verified | Not recorded | No response recorded | Add public discussion URL or private evidence reference |
+| 1 | Azzindani / Indonesian_Regulation_QA | https://huggingface.co/datasets/Azzindani/Indonesian_Regulation_QA | Reported sent by project owner; not independently verified | Not recorded | No relevant response verified in this check; discussion page retrieval was unavailable | Dataset page: https://huggingface.co/datasets/Azzindani/Indonesian_Regulation_QA |
+| 2 | Mendeley SNLI Indo | https://data.mendeley.com/datasets/k4tjhzs2gd/1 | Reported sent by project owner; not independently verified | Not recorded | No public maintainer response verified; private email is not accessible to this check | Dataset record: https://data.mendeley.com/datasets/k4tjhzs2gd/1 |
+| 3 | IndoNLP Cendol Collection v2 | https://huggingface.co/datasets/indonlp/cendol_collection_v2 | Reported sent by project owner; not independently verified | Not recorded | No relevant clarification response found; visible discussion is an automated Parquet-conversion notice | Discussions: https://huggingface.co/datasets/indonlp/cendol_collection_v2/discussions |
+| 4 | indonesian-nlp / wikipedia-id | https://huggingface.co/datasets/indonesian-nlp/wikipedia-id | Reported sent by project owner; not independently verified | Not recorded | No relevant clarification response found; visible discussion is an automated Parquet-conversion notice | Discussions: https://huggingface.co/datasets/indonesian-nlp/wikipedia-id/discussions |
+| 5 | Synthetic records / `project_synthetic_generator` label | https://huggingface.co/datasets/sansaks/dataset_indonesia | Reported sent by project owner; public request verified | Not recorded | **Maintainer replied 2026-12-08. Clarification received; independent evidence and rights review still pending.** | Request and maintainer reply: https://huggingface.co/datasets/sansaks/dataset_indonesia/discussions/1 |
+| 6 | sabilmakbar / indo_wiki | https://huggingface.co/datasets/sabilmakbar/indo_wiki | Reported sent by project owner; not independently verified | Not recorded | No relevant clarification response found; visible discussion is the original 2023 repository PR | Discussions: https://huggingface.co/datasets/sabilmakbar/indo_wiki/discussions |
 
-> Do not interpret “No response recorded” as proof that no response exists. It means no response has been documented in this repository yet.
+> “No relevant response verified” means no response was found in the public material accessible during this check. It does not prove that no private or inaccessible response exists.
+
+## New response: synthetic-data subset
+
+**Public source:** https://huggingface.co/datasets/sansaks/dataset_indonesia/discussions/1  
+**Respondent shown by Hugging Face:** `sansaks`, marked as repository Owner.  
+**Date:** 2026-12-08; the page displayed a relative timestamp rather than an exact clock time.
+
+The maintainer states that:
+
+1. The synthetic records were created by the maintainer, who claims to hold rights to the generated outputs.
+2. The generator is an internal, non-public Python script.
+3. CC0-1.0 is claimed to cover all 40,955 training records and 4,594 validation records in this subset, including `text_or_instruction` and `response`; the maintainer says it does not cover the other corpus sources.
+4. No external generative LLM was used. The records were reportedly generated by a deterministic Python template/rule-based script identified as `deterministic-python-generator`, version `generator-v1-seed-20260825`.
+5. The maintainer says the templates were authored for this project and were not derived from third-party datasets, copyrighted works, or personal/PII data.
+6. The maintainer says record-level provenance is embedded in `provenance` and `metadata`, including source record ID, retrieval date, source version, generator model, task, verification, and original category.
+7. The maintainer claims CC0 permits download, preprocessing, ML/LLM training, checkpoint storage, and checkpoint distribution for this subset.
+8. The response identifies branch `main`, commit `d15419ad7f0bbb06edc7e08042290aa5dd6521f7`, training shards `train-00000-of-00015.jsonl` through `train-00014-of-00015.jsonl`, and `validation.jsonl`; it says the subset can be filtered using `source_name: project_synthetic_generator`.
+
+**Evidence assessment:** This is a substantive, source-linked statement from the account displayed as the dataset repository owner. It is not independent proof of authorship, ownership, provenance completeness, or legal effectiveness of the CC0 dedication. The generator source is not public, so its implementation and generation process cannot yet be independently inspected. The exact cited commit and record-level metadata should be checked against the repository before any decision.
+
+**Remaining checks before any rights decision:**
+- Inspect the exact commit and confirm all stated files and record counts.
+- Verify the relevant record-level provenance fields and that all records in the subset are consistently labeled.
+- Have a qualified adult reviewer assess the maintainer's authority, CC0-1.0 dedication, and whether any third-party rights or other legal restrictions remain.
+- Confirm that the proposed GPIT use and checkpoint distribution are within the reviewed scope.
+- Record any limitations or conditions explicitly.
+
+**Current outcome: HOLD.** Do not train on this subset yet. The response improves the evidence record but does not itself constitute independent legal approval.
 
 ## What to record when a response arrives
 
@@ -75,10 +103,11 @@ Conditions and review date:
 ## Next actions
 
 1. Add the actual sent dates and discussion/email references when available.
-2. Monitor the six official channels and record each response without publishing private correspondence.
-3. Compare every response with the exact upstream license texts and source provenance.
-4. Keep unresolved subsets on HOLD and exclude them from pretraining and conversational fine-tuning.
-5. Only after a qualified adult reviewer records a scoped decision may the corresponding local, untracked data manifest entry be considered for approval.
+2. Continue checking the six official channels and record each response without publishing private correspondence.
+3. Verify the synthetic subset's exact commit, files, counts, and provenance; keep it on HOLD pending independent review.
+4. Compare every response with the exact upstream license texts and source provenance.
+5. Keep unresolved subsets on HOLD and exclude them from pretraining and conversational fine-tuning.
+6. Only after a qualified adult reviewer records a scoped decision may the corresponding local, untracked data manifest entry be considered for approval.
 
 ## Related controls
 
