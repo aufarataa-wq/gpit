@@ -111,3 +111,36 @@ Status: **HOLD**; kemungkinan manfaat hanya untuk penelitian bahasa/variasi nara
 ## Kesimpulan
 
 Jalur paling menjanjikan dari penelusuran ini bukan mengambil dataset NLP besar secara membabi buta, melainkan membangun korpus dokumen primer resmi yang provenance-nya bisa dilacak, lalu melengkapinya dengan sumber bahasa umum yang haknya jelas. Dokumen hukum dapat memberi kedalaman pada satu domain, tetapi GPIT tetap membutuhkan sumber legal lain yang mewakili bahasa sehari-hari, sains, pendidikan, dan dialog. Belum ada sumber dalam laporan ini yang mendapat persetujuan pelatihan.
+
+
+## 6. Audit lebih dalam: JDIH ANRI sebagai kandidat korpus
+
+Pemeriksaan langsung terhadap katalog JDIH ANRI menunjukkan bahwa portal ini berguna sebagai sumber primer untuk **produk hukum ANRI**, tetapi tidak tepat diperlakukan sebagai korpus hukum nasional yang luas.
+
+### Temuan katalog dan cakupan
+- Halaman daftar peraturan menampilkan sekitar 737 entri dan filter berdasarkan kata kunci, bentuk hukum, tahun, bidang hukum, serta status: https://jdih.anri.go.id/peraturan
+- Halaman statistik menampilkan angka berbeda, yaitu 734 peraturan, sementara halaman utama/daftar menampilkan 736–737. Angka-angka ini tidak konsisten antarhalaman dan harus dianggap sebagai hitungan portal yang berubah atau belum tersinkron, bukan ukuran korpus tervalidasi: https://jdih.anri.go.id/statistik
+- Profil JDIH ANRI menyatakan dokumen yang dikelola berkaitan dengan bidang kearsipan. Jadi cakupan substansinya bersifat institusi/arsip, bukan representasi seluruh bidang hukum Indonesia: https://jdih.anri.go.id/page/jdihanri
+- Portal juga memisahkan koleksi peraturan, monografi, artikel, putusan, dan dokumen langka. Kategori-kategori tersebut tidak boleh digabung sebagai satu korpus peraturan karena status hak dan jenis dokumennya berbeda.
+
+### Sampel metadata dokumen
+Sampel halaman Peraturan ANRI Nomor 6 Tahun 2026 menunjukkan metadata nomor, tahun, bentuk hukum, tanggal penetapan/pengundangan, penandatangan, pemrakarsa, sumber Berita Negara, serta dua berkas PDF (naskah dan abstrak). Namun, beberapa kolom seperti T.E.U/pengarang, bidang hukum, urusan pemerintahan, lokasi, dan bahasa tidak diisi: https://jdih.anri.go.id/peraturan/peraturan-arsip-nasional-republik-indonesia-nomor-6-tahun-2026-tentang-perubahan-atas-peraturan-kepala-arsip-nasional-republik-indonesia-nomor-33-tahun-2016-tentang-penetapan-dan-penggunaan-logo-arsip-nasional-republik-indonesia-6-2026
+
+Sampel lain, Peraturan ANRI Nomor 5 Tahun 2026, memiliki informasi relasi pencabutan/peraturan terkait dan dua PDF terpisah. Ini menunjukkan metadata relasi hukum berpotensi membantu deduplikasi dan pelacakan versi, tetapi perlu diambil serta divalidasi per dokumen: https://jdih.anri.go.id/peraturan/peraturan-arsip-nasional-republik-indonesia-nomor-5-tahun-2026-tentang-organisasi-dan-tata-kerja-balai-besar-arsip-statis-dan-arsip-penanggulangan-bencana-5-2026
+
+### Kualitas dan batas penggunaan
+- **Kelebihan:** sumber lembaga pemerintah; halaman dokumen menyediakan identitas dan relasi hukum; PDF naskah resmi tersedia untuk sejumlah entri.
+- **Keterbatasan:** koleksi berfokus pada urusan kearsipan/ANRI; beberapa metadata kosong; jumlah katalog tidak konsisten antarhalaman; dokumen abstrak harus dipisahkan dari naskah peraturan; beberapa entri berupa keputusan atau surat edaran sehingga klasifikasi hukumnya harus dicek.
+- Akses gratis dan tombol unduh hanya membuktikan aksesibilitas, bukan pernyataan eksplisit bahwa seluruh konten portal boleh diambil massal untuk pelatihan dan distribusi checkpoint.
+- Jangan mengikutsertakan monografi, artikel/jurnal, dokumen langka, berita, rancangan peraturan, atau lampiran yang memuat karya pihak ketiga hanya karena berada pada portal yang sama.
+- Untuk putusan, jangan memakai data perkara sebagai korpus sebelum kebijakan anonimisasi dan pemeriksaan identitas/data pribadi dipenuhi. Pedoman pengadilan mengharuskan pengaburan kategori informasi tertentu, termasuk NIK dan identitas anak serta pihak pada perkara tertentu: https://jdih.mahkamahagung.go.id/download-file-satker/keputusan-ketua-pengadilan-negeri-kandangan-kelas-ib-nomor-39kpnw15-u2ski2026
+
+### Keputusan untuk GPIT
+JDIH ANRI diturunkan dari kandidat umum menjadi **kandidat domain sempit / HOLD**. Jika kelak ditinjau dan disetujui orang dewasa, gunakan hanya naskah peraturan primer yang jelas, bukan seluruh koleksi. Jangan menyimpulkan volume kata sebelum PDF resmi diperiksa dan dihitung. Tidak ada unduhan atau pelatihan yang dilakukan pada audit ini.
+
+### Rencana inventaris aman berikutnya
+1. Buat daftar metadata dari halaman katalog yang dapat dibaca publik tanpa mengunduh PDF secara massal.
+2. Simpan judul, nomor, tahun, jenis, status, penerbit, URL halaman, URL PDF naskah, URL PDF abstrak, relasi perubahan/pencabutan, dan tanggal pemeriksaan.
+3. Tandai dokumen yang metadata intinya kosong, statusnya tidak jelas, atau merupakan keputusan internal sebagai perlu review.
+4. Periksa sampel kecil naskah primer secara manual untuk kualitas teks, lampiran, duplikasi, dan materi non-peraturan.
+5. Minta orang dewasa menilai dasar penggunaan dan batas pemrosesan sebelum intake apa pun.
