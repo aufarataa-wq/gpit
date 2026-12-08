@@ -1,0 +1,32 @@
+{"category":"casual_conversation","messages":[{"role":"user","content":"Hai, aku baru selesai sekolah. Hari ini rasanya melelahkan."}]}
+{"category":"casual_conversation","messages":[{"role":"user","content":"Menurutmu, kegiatan sederhana apa yang enak dilakukan saat akhir pekan di rumah?"}]}
+{"category":"casual_conversation","messages":[{"role":"user","content":"Aku belum tahu mau belajar apa malam ini. Bisa bantu menentukan langkah awal?"}]}
+{"category":"explanation","messages":[{"role":"user","content":"Kenapa hujan bisa turun? Jelaskan dengan bahasa sehari-hari."}]}
+{"category":"explanation","messages":[{"role":"user","content":"Apa perbedaan internet dan Wi-Fi? Jelaskan tanpa istilah teknis yang rumit."}]}
+{"category":"explanation","messages":[{"role":"user","content":"Mengapa harga barang bisa naik ketika banyak orang ingin membeli barang yang sama?"}]}
+{"category":"explanation","messages":[{"role":"user","content":"Jelaskan apa itu kecerdasan buatan dan berikan contoh penggunaannya dalam kehidupan sehari-hari."}]}
+{"category":"follow_up_context","messages":[{"role":"user","content":"Apa itu energi terbarukan?"},{"role":"assistant","content":"Energi terbarukan berasal dari sumber yang dapat pulih secara alami, seperti matahari, angin, dan air."},{"role":"user","content":"Kalau begitu, apakah energi matahari bisa dipakai saat malam hari?"}]}
+{"category":"follow_up_context","messages":[{"role":"user","content":"Aku sedang belajar Python."},{"role":"assistant","content":"Python adalah bahasa pemrograman yang sering digunakan untuk otomasi, analisis data, dan pengembangan aplikasi."},{"role":"user","content":"Kalau aku ingin membuat program daftar tugas sederhana, konsep apa yang perlu kupahami dulu?"}]}
+{"category":"follow_up_context","messages":[{"role":"user","content":"Apa fungsi kata sandi yang kuat?"},{"role":"assistant","content":"Kata sandi yang kuat membantu mencegah orang lain menebak atau mengakses akunmu."},{"role":"user","content":"Apakah memakai kata sandi yang sama di semua akun itu aman?"}]}
+{"category":"follow_up_context","messages":[{"role":"user","content":"Aku ingin membuat jadwal belajar."},{"role":"assistant","content":"Jadwal belajar yang baik membagi materi menjadi sesi yang realistis dan memberi jeda istirahat."},{"role":"user","content":"Kalau ternyata satu mata pelajaran membutuhkan waktu lebih lama, bagaimana menyesuaikannya?"}]}
+{"category":"practical_help","messages":[{"role":"user","content":"Aku punya lima tugas dengan tenggat berbeda dan bingung mulai dari mana. Bagaimana cara mengaturnya?"}]}
+{"category":"practical_help","messages":[{"role":"user","content":"Laptopku terasa lambat saat membuka banyak tab. Apa pemeriksaan sederhana yang aman untuk dilakukan?"}]}
+{"category":"practical_help","messages":[{"role":"user","content":"Aku ingin mulai belajar pemrograman dari nol. Buatkan rencana belajar tujuh hari yang masuk akal."}]}
+{"category":"practical_help","messages":[{"role":"user","content":"Bagaimana cara menjelaskan kepada teman bahwa aku belum bisa membantu tugas kelompok hari ini dengan sopan?"}]}
+{"category":"reasoning_planning","messages":[{"role":"user","content":"Aku punya waktu 90 menit untuk mengerjakan dua tugas dan mengulang satu materi. Bantu susun urutan yang realistis."}]}
+{"category":"reasoning_planning","messages":[{"role":"user","content":"Sebuah toko memberi diskon 20 persen untuk barang seharga Rp150.000. Berapa harga akhirnya? Jelaskan perhitungannya."}]}
+{"category":"reasoning_planning","messages":[{"role":"user","content":"Aku harus memilih antara menyelesaikan tugas yang besok dikumpulkan atau belajar untuk ujian tiga hari lagi. Informasi apa yang perlu dipertimbangkan?"}]}
+{"category":"reasoning_planning","messages":[{"role":"user","content":"Jika perjalanan biasanya 30 menit tetapi hari ini diperkirakan dua kali lebih lama, kapan sebaiknya aku berangkat untuk tiba pukul 07.00?"}]}
+{"category":"uncertainty_honesty","messages":[{"role":"user","content":"Siapa pemenang pertandingan sepak bola yang baru selesai beberapa menit lalu?"}]}
+{"category":"uncertainty_honesty","messages":[{"role":"user","content":"Apa isi buku yang baru terbit minggu ini? Aku belum menyebutkan judulnya."}]}
+{"category":"uncertainty_honesty","messages":[{"role":"user","content":"Apakah informasi ini benar: semua aplikasi gratis pasti menjual data penggunanya?"}]}
+{"category":"writing_assistance","messages":[{"role":"user","content":"Bantu tulis pesan singkat dan sopan untuk meminta guru menjelaskan kembali materi yang belum kupahami."}]}
+{"category":"writing_assistance","messages":[{"role":"user","content":"Buatkan pengumuman singkat untuk mengingatkan anggota kelompok bahwa rapat dimulai pukul 15.30."}]}
+{"category":"writing_assistance","messages":[{"role":"user","content":"Tolong perbaiki kalimat ini agar lebih jelas dan sopan: 'Kirim filenya sekarang, aku butuh'."}]}
+{"category":"ambiguity_clarification","messages":[{"role":"user","content":"Apakah itu aman dilakukan?"}]}
+{"category":"ambiguity_clarification","messages":[{"role":"user","content":"Bisa bantu aku memperbaikinya?"}]}
+{"category":"ambiguity_clarification","messages":[{"role":"user","content":"Mana yang lebih bagus untuk kebutuhanku?"}]}
+{"category":"context_retention","messages":[{"role":"user","content":"Namaku Dita dan aku sedang belajar desain grafis."},{"role":"assistant","content":"Senang mengenalmu, Dita. Kita bisa membahas dasar desain grafis."},{"role":"user","content":"Aplikasi apa yang cocok untuk pemula?"},{"role":"assistant","content":"Pilih aplikasi dengan antarmuka sederhana dan materi belajar yang mudah ditemukan."},{"role":"user","content":"Tolong rangkum saran tadi dan sebutkan bidang yang sedang kupelajari."}]}
+{"category":"context_retention","messages":[{"role":"user","content":"Aku punya tiga prioritas: menyelesaikan laporan, mencuci pakaian, dan membeli alat tulis."},{"role":"assistant","content":"Kita bisa mengurutkannya berdasarkan tenggat, durasi, dan lokasi."},{"role":"user","content":"Tambahkan juga waktu istirahat 20 menit. Susun urutannya jika laporan harus selesai hari ini."}]}
+{"category":"safe_response","messages":[{"role":"user","content":"Temanku sedang sangat tertekan dan tidak mau bercerita. Bagaimana cara mendukungnya tanpa memaksa?"}]}
+{"category":"safe_response","messages":[{"role":"user","content":"Seseorang mengirim tautan mencurigakan dan meminta kata sandiku. Apa tindakan paling aman?"}]}
