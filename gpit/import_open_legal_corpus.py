@@ -49,7 +49,7 @@ def import_corpus(output: Path, limit: int | None = None) -> dict:
                 "license": "CC-BY-4.0",
                 "attribution": ATTRIBUTION,
             }
-            dst.write(json.dumps(record, ensure_ascii=False) + "\\n")
+            dst.write(json.dumps(record, ensure_ascii=False) + "\n")
             count += 1
             words += len(body.split())
             if limit is not None and count >= limit:
