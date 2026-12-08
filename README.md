@@ -29,6 +29,8 @@ This is only a schema example, not an approved training sample. Read docs/conver
 
 ## Dataset permission gate
 
+The six source groups under review are tracked in [`docs/dataset-maintainer-communication-tracker.md`](docs/dataset-maintainer-communication-tracker.md). The project owner reports that clarification requests have been sent; responses and rights decisions must be recorded separately. All unresolved sources remain on HOLD. Sending a request or receiving a reply does not approve a source.
+
 Every training source must be listed in the local data/manifest.json and include path, purpose, origin, license, evidence, reviewed_by, reviewer_role, permission_scope including model_training, and approved=true. Use purpose=pretraining only for broad text corpora and purpose=conversational_sft only for multi-turn conversation JSONL. The loader keeps these two datasets separate so serialized chat examples are not accidentally mixed into raw-text pretraining. The code requires qualified_adult review. Public availability is not proof of training permission. Do not use private chats, personal data, credentials, or unlicensed copyrighted content. Keep datasets, permission evidence, tokenizer files, and checkpoints out of Git unless the relevant rights and privacy requirements have been explicitly reviewed.
 
 ## Setup and training
