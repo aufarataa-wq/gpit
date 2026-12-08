@@ -4,7 +4,7 @@
     {
       "path": "data/quarantine/indonesian_legislation_norms_sample.jsonl",
       "purpose": "pretraining",
-      "origin": "Fayizz/indonesian-legislation-norms; derivative of Qausar, Prabowo, Arifin & Isa, Indonesian legislation as data, Mendeley DOI 10.17632/8wpjvhh7g2.1",
+      "origin": "Fayizz/indonesian-legislation-norms; derivative of Qausar, Prabowo, Arifin & Isa, Indonesian legislation as data, Mendeley DOI 10.17632/8wpjvhh7g2.1; pinned Hugging Face revision d70cbf0d19dadbb93088b60afd04efa83d46ab02",
       "license": "CC-BY-4.0",
       "evidence": "https://huggingface.co/datasets/Fayizz/indonesian-legislation-norms and https://data.mendeley.com/datasets/8wpjvhh7g2/1",
       "reviewed_by": "PENDING_ADULT_REVIEW",
@@ -17,7 +17,7 @@
       ],
       "attribution": "Qausar, Prabowo, Arifin & Isa, Indonesian Legislation Norm-Unit Corpus, Binus University, Mendeley Data, DOI 10.17632/8wpjvhh7g2.1; processed artifacts by Fayizz, CC BY 4.0.",
       "approved": false,
-      "notes": "Sample subset imported for quarantine/review. CC BY 4.0 appears to permit reuse/adaptation with attribution, but qualified adult review of exact scope, provenance and data quality remains pending. Not eligible for training until approved."
+      "notes": "Sample subset imported for quarantine/review. CC BY 4.0 appears to permit reuse/adaptation with attribution, but qualified adult review of exact scope, provenance and data quality remains pending. Not eligible for training until approved. Importer is pinned to the same immutable dataset revision."
     }
   ]
 }
