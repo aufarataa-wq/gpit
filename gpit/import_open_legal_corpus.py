@@ -12,7 +12,7 @@ from pathlib import Path
 
 SOURCE_URL = (
     "https://huggingface.co/datasets/Fayizz/indonesian-legislation-norms/"
-    "resolve/main/chunks.jsonl"
+    "resolve/d70cbf0d19dadbb93088b60afd04efa83d46ab02/chunks.jsonl"
 )
 ATTRIBUTION = (
     "Qausar, Prabowo, Arifin & Isa, Indonesian Legislation Norm-Unit Corpus, "
