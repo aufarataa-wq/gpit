@@ -6,7 +6,7 @@ GPIT is an Indonesian-first, decoder-only Transformer language model built from 
 
 ## Small-model design
 
-- Approximately 12-13 million parameters with the current small configuration (6 Transformer blocks, 6 attention heads, 384 hidden dimensions).
+- Approximately 15.0 million parameters with the revised target configuration (7 Transformer blocks, 6 attention heads, 384 hidden dimensions, vocabulary target 6,202; tied input/output embeddings). Actual count follows the tokenizer's realized vocabulary size.
 - 512-token context window for the initial experiment.
 - SentencePiece subword tokenizer with explicit system, user, assistant, and turn-end tokens. This is substantially more practical for Indonesian than representing every UTF-8 byte as a separate token.
 - Causal attention, tied input/output embeddings, masked assistant-only conversational loss, gradient clipping, checkpointing, and validation loss.
@@ -60,7 +60,7 @@ The qualitative benchmark covers casual chat, explanations, follow-up context, p
 
 ## Hardware and realistic expectations
 
-The small configuration is designed to make initial experiments practical on a Tesla T4. Actual speed and memory use depend on dataset, batch size, sequence length, and runtime. One million words is a useful early corpus milestone, not a guarantee of useful general conversation. A small model trained from scratch on a limited corpus will remain limited; quality depends heavily on the breadth, correctness, permission status, and diversity of the data.
+The approximately 15-million-parameter configuration is designed to make initial experiments practical on a Tesla T4. Actual speed and memory use depend on dataset, batch size, sequence length, and runtime. One million words is a useful early corpus milestone, not a guarantee of useful general conversation. A small model trained from scratch on a limited corpus will remain limited; quality depends heavily on the breadth, correctness, permission status, and diversity of the data.
 
 ## Tests and limitations
 
