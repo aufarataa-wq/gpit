@@ -77,7 +77,9 @@ class GPITRuntime:
         max_new = int(payload.get("max_new_tokens", 128))
         if not 1 <= max_new <= self.max_new_tokens:
             raise ValueError(f"max_new_tokens must be between 1 and {self.max_new_tokens}")
-        request_id = str(payload.get("request_id") or uuid.uuid4().hex)
+        request_id = str(payload.get("request_id") or "")
+        if not request_id or len(request_id) > 128:
+            raise ValueError("request_id is required and must be at most 128 characters")
         session_id = str(payload.get("session_id") or "")
         if not self.slots.acquire(timeout=self.queue_timeout):
             return {"error": "server_busy", "message": "Inference capacity is busy; retry shortly.", "status": 429}
