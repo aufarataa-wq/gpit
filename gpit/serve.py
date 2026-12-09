@@ -1,27 +1,22 @@
-"""Bounded local HTTP inference server for GPIT.
-
-Bind to loopback by default. Put authenticated access control in front of this
-server before exposing it to a network.
-"""
+"""Bounded local HTTP inference server for GPIT."""
 import argparse
-from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import threading
 import time
-import uuid
 
 import torch
 
 from gpit.model import GPITConfig, GPITModel
-from gpit.runtime_memory import IdleSessionCache
+from gpit.runtime_memory import IdleSessionCache, KVSessionCache
 from gpit.tokenizer import GPITTokenizer
 
 
 class GPITRuntime:
     def __init__(self, checkpoint, max_concurrent=1, max_input_tokens=512,
-                 max_new_tokens=256, queue_timeout=0.1):
+                 max_new_tokens=256, queue_timeout=0.1, kv_ttl_seconds=1.0,
+                 kv_cache_max_entries=16, kv_cache_max_tokens=8192):
         if max_concurrent < 1:
             raise ValueError("max_concurrent must be at least 1")
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -34,11 +29,28 @@ class GPITRuntime:
         self.max_input_tokens = min(max_input_tokens, self.config.block_size)
         self.max_new_tokens = max_new_tokens
         self.queue_timeout = queue_timeout
+        self.max_concurrent = max_concurrent
         self.slots = threading.BoundedSemaphore(max_concurrent)
         self.active = {}
         self.active_lock = threading.RLock()
         self.idle_sessions = IdleSessionCache(ttl_seconds=1.0, max_entries=256)
+        self.kv_sessions = KVSessionCache(
+            ttl_seconds=kv_ttl_seconds, max_entries=kv_cache_max_entries,
+            max_tokens=kv_cache_max_tokens,
+        )
+        self._sweeper_stop = threading.Event()
+        self._sweeper = threading.Thread(target=self._expire_kv_loop, daemon=True)
+        self._sweeper.start()
         self.started_at = time.monotonic()
+
+    def _expire_kv_loop(self):
+        while not self._sweeper_stop.wait(0.1):
+            self.kv_sessions.purge_expired()
+
+    def close(self):
+        self._sweeper_stop.set()
+        self._sweeper.join(timeout=1.0)
+        self.kv_sessions.purge_expired()
 
     def cancel(self, request_id):
         with self.active_lock:
@@ -49,11 +61,14 @@ class GPITRuntime:
             return True
 
     def metrics(self):
+        with self.active_lock:
+            active_count = len(self.active)
         result = {
             "device": str(self.device),
-            "active_requests": len(self.active),
-            "max_concurrent": self.slots._initial_value,
+            "active_requests": active_count,
+            "max_concurrent": self.max_concurrent,
             "idle_session_cache": self.idle_sessions.stats(),
+            "gpu_kv_session_cache": self.kv_sessions.stats(),
             "uptime_seconds": round(time.monotonic() - self.started_at, 3),
         }
         if self.device.type == "cuda":
@@ -86,8 +101,8 @@ class GPITRuntime:
         cancel_event = threading.Event()
         with self.active_lock:
             self.active[request_id] = cancel_event
+        cached = None
         try:
-            ids = [self.tokenizer.bos_id]
             system = payload.get("system", "Kamu adalah GPIT, asisten AI berbahasa Indonesia. Jawab dengan jelas dan jujur.")
             history = payload.get("history", [])
             if not isinstance(history, list) or len(history) > 24:
@@ -100,41 +115,65 @@ class GPITRuntime:
                     raise ValueError("history message content must be text")
                 messages.append(item)
             messages.append({"role": "user", "content": prompt})
+            ids = [self.tokenizer.bos_id]
             for message in messages:
                 ids.append(self.tokenizer.id_for("<|" + message["role"] + "|>"))
                 ids.extend(self.tokenizer.encode(message["content"]))
                 ids.append(self.tokenizer.id_for("<|end|>"))
             ids.append(self.tokenizer.id_for("<|assistant|>"))
             ids = ids[-self.max_input_tokens:]
+            if session_id:
+                cached = self.kv_sessions.take(session_id, ids)
             input_ids = torch.tensor([ids], dtype=torch.long, device=self.device)
             with torch.inference_mode():
-                generated = self.model.generate(
-                    input_ids, max_new_tokens=max_new,
-                    temperature=float(payload.get("temperature", 0.75)),
-                    top_k=int(payload.get("top_k", 40)),
-                    top_p=float(payload.get("top_p", 0.9)),
-                    eos_token_id=self.tokenizer.id_for("<|end|>"),
-                    cancel_event=cancel_event,
-                )
+                if cached is None:
+                    generated, final_cache = self.model.generate(
+                        input_ids, max_new_tokens=max_new,
+                        temperature=float(payload.get("temperature", 0.75)),
+                        top_k=int(payload.get("top_k", 40)),
+                        top_p=float(payload.get("top_p", 0.9)),
+                        eos_token_id=self.tokenizer.id_for("<|end|>"),
+                        cancel_event=cancel_event, return_cache=True,
+                    )
+                else:
+                    prefix, past_key_values = cached
+                    generated, final_cache = self.model.generate(
+                        input_ids, max_new_tokens=max_new,
+                        temperature=float(payload.get("temperature", 0.75)),
+                        top_k=int(payload.get("top_k", 40)),
+                        top_p=float(payload.get("top_p", 0.9)),
+                        eos_token_id=self.tokenizer.id_for("<|end|>"),
+                        cancel_event=cancel_event, past_key_values=past_key_values,
+                        cached_prefix_length=len(prefix), return_cache=True,
+                    )
             answer_ids = generated[0, len(ids):].tolist()
             end_id = self.tokenizer.id_for("<|end|>")
             if end_id in answer_ids:
                 answer_ids = answer_ids[:answer_ids.index(end_id)]
             answer = self.tokenizer.decode(answer_ids).strip()
+            if session_id and not cancel_event.is_set() and final_cache is not None:
+                cache_length = final_cache[0][0].size(-2)
+                # Only retain a cache when it represents the complete beginning
+                # of the conversation token sequence. Cropped windows are not reusable
+                # as a full-prefix match on the next turn.
+                if cache_length == generated.size(1) - 1:
+                    prefix_tokens = generated[0, :cache_length].tolist()
+                    self.kv_sessions.put(session_id, prefix_tokens, final_cache)
+                else:
+                    self.kv_sessions.delete(session_id)
             if session_id:
-                # Cache only small metadata, never GPU tensors or chat history.
                 self.idle_sessions.put(session_id, {"last_request_id": request_id})
             return {
-                "request_id": request_id,
-                "answer": answer,
+                "request_id": request_id, "answer": answer,
                 "cancelled": cancel_event.is_set(),
-                "input_tokens": len(ids),
-                "output_tokens": len(answer_ids),
-                "device": str(self.device),
+                "input_tokens": len(ids), "output_tokens": len(answer_ids),
+                "kv_cache_reused": cached is not None, "device": str(self.device),
             }
         finally:
             with self.active_lock:
                 self.active.pop(request_id, None)
+            # Any cache not reinserted above is now request-local and can be released.
+            cached = None
             self.slots.release()
 
 
@@ -186,7 +225,6 @@ def make_handler(runtime):
 
         def log_message(self, fmt, *args):
             return
-
     return Handler
 
 
@@ -198,10 +236,15 @@ def main():
     parser.add_argument("--max-concurrent", type=int, default=1)
     parser.add_argument("--max-input-tokens", type=int, default=512)
     parser.add_argument("--max-new-tokens", type=int, default=256)
+    parser.add_argument("--kv-ttl-seconds", type=float, default=1.0)
+    parser.add_argument("--kv-cache-max-entries", type=int, default=16)
+    parser.add_argument("--kv-cache-max-tokens", type=int, default=8192)
     args = parser.parse_args()
     runtime = GPITRuntime(
         args.checkpoint, args.max_concurrent, args.max_input_tokens,
-        args.max_new_tokens,
+        args.max_new_tokens, kv_ttl_seconds=args.kv_ttl_seconds,
+        kv_cache_max_entries=args.kv_cache_max_entries,
+        kv_cache_max_tokens=args.kv_cache_max_tokens,
     )
     server = ThreadingHTTPServer((args.host, args.port), make_handler(runtime))
     print(f"GPIT inference API listening on http://{args.host}:{args.port}")
@@ -212,6 +255,7 @@ def main():
         pass
     finally:
         server.server_close()
+        runtime.close()
 
 
 if __name__ == "__main__":
