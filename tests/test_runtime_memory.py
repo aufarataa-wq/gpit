@@ -1,6 +1,6 @@
 import unittest
 
-from gpit.runtime_memory import IdleSessionCache
+from gpit.runtime_memory import IdleSessionCache, KVSessionCache
 
 
 class FakeClock:
@@ -59,6 +59,47 @@ class IdleSessionCacheTests(unittest.TestCase):
             IdleSessionCache(ttl_seconds=0)
         with self.assertRaises(ValueError):
             IdleSessionCache(max_entries=0)
+
+
+class KVSessionCacheTests(unittest.TestCase):
+    def setUp(self):
+        self.clock = FakeClock()
+        self.cache = KVSessionCache(ttl_seconds=1.0, max_entries=2,
+                                    max_tokens=8, clock=self.clock)
+
+    def test_kv_entry_expires_after_one_second(self):
+        marker = object()
+        self.cache.put("a", [1, 2, 3], marker)
+        self.clock.advance(0.999)
+        self.assertEqual(self.cache.stats()["entries"], 1)
+        self.clock.advance(0.001)
+        self.assertEqual(self.cache.purge_expired(), 1)
+        self.assertEqual(self.cache.stats()["entries"], 0)
+
+    def test_take_only_reuses_an_exact_cached_prefix(self):
+        marker = object()
+        self.cache.put("a", [1, 2, 3], marker)
+        prefix, value = self.cache.take("a", [1, 2, 3, 4])
+        self.assertEqual(prefix, (1, 2, 3))
+        self.assertIs(value, marker)
+        self.assertEqual(self.cache.stats()["entries"], 0)
+
+    def test_mismatched_prefix_is_discarded(self):
+        self.cache.put("a", [1, 2, 3], object())
+        self.assertIsNone(self.cache.take("a", [1, 9, 3, 4]))
+        self.assertEqual(self.cache.stats()["entries"], 0)
+
+    def test_token_budget_evicts_oldest_entry(self):
+        self.cache.put("a", [1, 2, 3, 4, 5], object())
+        self.cache.put("b", [1, 2, 3, 4, 5, 6], object())
+        stats = self.cache.stats()
+        self.assertLessEqual(stats["cached_prefix_tokens"], 8)
+        self.assertEqual(stats["entries"], 1)
+
+    def test_inactive_cache_can_be_deleted(self):
+        self.cache.put("a", [1, 2], object())
+        self.assertTrue(self.cache.delete("a"))
+        self.assertEqual(self.cache.stats()["entries"], 0)
 
 
 if __name__ == "__main__":
