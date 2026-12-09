@@ -6,7 +6,7 @@ This benchmark checks whether the small GPIT model can respond to ordinary Indon
 
 ## Current baseline status
 
-The repository currently defines a small decoder-only Transformer (6 blocks, 6 attention heads, hidden size 384, context length 512). The model is initialized from random weights unless a trained checkpoint is supplied. There is currently no verified approved corpus, completed pretraining run, conversational fine-tuning run, or trained checkpoint. Therefore, a meaningful capability score cannot yet be reported. Running random weights is only a software smoke test; its answers must not be presented as learned intelligence.
+The repository currently defines a small decoder-only Transformer (7 blocks, 6 attention heads, hidden size 384, vocabulary target 6,202, context length 512 (approximately 15.0 million parameters with tied embeddings)). The model is initialized from random weights unless a trained checkpoint is supplied. There is currently no verified approved corpus, completed pretraining run, conversational fine-tuning run, or trained checkpoint. Therefore, a meaningful capability score cannot yet be reported. Running random weights is only a software smoke test; its answers must not be presented as learned intelligence.
 
 ## Benchmark set
 
