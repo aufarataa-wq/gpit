@@ -70,3 +70,13 @@ Run checks with:
     python -m unittest discover -s tests -v
 
 GPIT is experimental research software, not a production-ready or safety-certified assistant. Generated answers can be inaccurate or unsafe. Evaluate thoroughly before integration or public release. The source code license does not grant rights to datasets added by users.
+
+## Inference server and GPU memory management
+
+Start the local inference API after producing a trained checkpoint:
+
+    python -m gpit.serve --checkpoint checkpoints/conversational.pt
+
+The server listens on 127.0.0.1:8787 by default. It exposes GET /health and /metrics, POST /generate, and POST /cancel. It uses per-layer attention KV caching, bounded concurrency (default 1), request/context/output limits, cooperative cancellation, and CUDA allocated/reserved memory metrics. The one-second idle TTL applies only to small session metadata; durable conversation history should be sent by the client or stored in an application database. See [the inference memory policy](docs/inference-memory-policy.md) for API examples and deployment limits.
+
+Do not expose this unauthenticated local server directly to the public internet. Add an authenticated gateway, TLS, rate limiting, and user quotas before network deployment. Concurrency must be benchmarked on the actual trained checkpoint and GPU.
