@@ -2,28 +2,41 @@
 
 ## Implemented runtime stage
 
-`python -m gpit.serve --checkpoint checkpoints/conversational.pt` starts a local
-HTTP inference server on 127.0.0.1:8787. It provides:
+`python -m gpit.serve --checkpoint checkpoints/conversational.pt` starts a
+local HTTP inference server on 127.0.0.1:8787. It provides:
 
 - `GET /health` for a liveness response.
-- `GET /metrics` for active requests, concurrency limit, idle metadata-cache
-  count, uptime, and CUDA allocated/reserved/peak/total memory when CUDA exists.
-- `POST /generate` for one bounded generation request.
-- `POST /cancel` with a request_id to signal cooperative cancellation.
+- `GET /metrics` for active requests, concurrency limit, idle metadata and GPU
+  KV cache statistics, uptime, and CUDA allocated/reserved/peak/total memory.
+- `POST /generate` for a bounded generation request.
+- `POST /cancel` with a client-generated request_id to signal cooperative
+  cancellation.
 
-The server defaults to one concurrent generation to avoid guessing GPU capacity.
-Set a higher `--max-concurrent` only after benchmarking the actual checkpoint,
-context lengths, output lengths, and target GPU. Busy requests receive HTTP 429
-rather than silently building an unbounded queue.
+The server defaults to one concurrent generation. Busy requests receive HTTP
+429 rather than silently building an unbounded queue. Increase concurrency only
+after benchmarking the actual checkpoint, context/output lengths, and target GPU.
 
-The model now supports per-layer attention KV caching. Prefill computes the
-prompt once; subsequent generated tokens reuse cached keys and values. When the
-configured context window is full, generation rebuilds the cache from the
-truncated active context. The cache is request-local and released when the
-generation function exits. The one-second idle TTL remains for small session
-metadata only; it does not expire an in-flight request or preserve conversation
-history. Clients send history with each request, so durable chat history belongs
-in the application database, not GPU memory.
+## GPU KV cache and one-second TTL
+
+The model supports per-layer attention KV caching. Prompt prefill computes the
+initial context once; generated tokens reuse cached keys and values. A completed
+session may retain its KV tensors for one second after the response so the next
+turn can reuse them, but only when the next token sequence begins with the exact
+cached token prefix. If the prefix differs, the cache expires, or the context
+was cropped, GPIT safely recomputes the prompt.
+
+The idle KV cache is bounded by default to 16 sessions and 8,192 prefix tokens.
+A background sweeper checks the one-second TTL every 100 ms. It drops references
+to expired GPU tensors; PyTorch can then reuse the freed blocks. A request takes
+its cache entry out of the idle store before generation, so active KV tensors
+cannot expire mid-request. Model weights stay loaded in VRAM. CUDA allocator
+reserved memory may remain visible after tensors are released, but those blocks
+are reusable by the process. The server does not flush the allocator after each
+request.
+
+Tune with `--kv-ttl-seconds`, `--kv-cache-max-entries`, and
+`--kv-cache-max-tokens`. Durable chat history remains in the application
+database, not in this short-lived GPU cache.
 
 ## Memory safety behavior
 
@@ -33,45 +46,40 @@ in the application database, not GPU memory.
 - Concurrent requests are bounded by a semaphore; overload returns 429.
 - Cancellation is cooperative and checked between generated tokens.
 - CUDA metrics distinguish live allocated memory from allocator-reserved memory.
-- The server does not call `torch.cuda.empty_cache()` after each request. The
-  caching allocator can reuse freed blocks; forcing cache flushes repeatedly can
-  harm latency and throughput.
+- Cache reuse requires exact prefix matching; mismatch falls back to full prefill.
 
 ## API examples
 
-Generate:
+Generate (the client creates a unique request_id for each in-flight request):
 
 ```json
 POST /generate
 {
+  "request_id": "client-generated-unique-id",
+  "session_id": "opaque-session-id",
   "prompt": "Jelaskan apa itu gravitasi.",
-  "max_new_tokens": 100,
-  "session_id": "opaque-session-id"
+  "max_new_tokens": 100
 }
 ```
 
-Cancel a request:
+Cancel:
 
 ```json
 POST /cancel
-{"request_id": "request-id-returned-by-client"}
+{"request_id": "client-generated-unique-id"}
 ```
 
-Metrics:
+Metrics: `GET /metrics`.
 
-```text
-GET /metrics
-```
-
-The server is intentionally bound to loopback by default and has no built-in
-authentication. Do not expose it directly to the public internet. Use an
-authenticated API gateway/reverse proxy, TLS, rate limits, and per-user quotas
-before public deployment.
+The server is bound to loopback by default and has no built-in authentication.
+Do not expose it directly to the public internet. Use an authenticated API
+gateway/reverse proxy, TLS, rate limits, and per-user quotas before public
+deployment.
 
 ## Verification boundary
 
-Unit tests verify KV-cache equivalence against full-prefix attention, context
-bounds, generation length, and cooperative cancellation. CI runs CPU tests.
-This does not establish measured VRAM per user, production-grade throughput,
-GPU-specific concurrency, or safe public deployment. Those require a trained
-checkpoint and benchmarks on the target GPU.
+Unit tests cover KV-cache equivalence, prefix validation, TTL expiry and
+capacity eviction, context bounds, generation limits, and cooperative
+cancellation. CI uses CPU tests. This does not establish measured VRAM per user,
+GPU-specific throughput, production concurrency, or safe public deployment.
+Those require a trained checkpoint and benchmarks on the target GPU.
