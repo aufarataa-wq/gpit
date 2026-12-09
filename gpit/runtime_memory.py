@@ -130,6 +130,21 @@ class KVSessionCache:
                 _, removed = self._entries.popitem(last=False)
                 self._tokens -= removed.token_count
 
+    def delete(self, session_id: str) -> bool:
+        with self._lock:
+            entry = self._entries.pop(session_id, None)
+            if entry is None:
+                return False
+            self._tokens -= entry.token_count
+            return True
+
+    def clear(self) -> int:
+        with self._lock:
+            count = len(self._entries)
+            self._entries.clear()
+            self._tokens = 0
+            return count
+
     def stats(self):
         with self._lock:
             self._purge_expired(self._clock())
