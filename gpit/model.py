@@ -25,9 +25,7 @@ class CausalSelfAttention(nn.Module):
             past_length = past_k.size(-2)
             k = torch.cat((past_k, k), dim=-2)
             v = torch.cat((past_v, v), dim=-2)
-
         if past_length:
-            # True means a query is allowed to attend to that key.
             q_positions = past_length + torch.arange(length, device=x.device)
             k_positions = torch.arange(k.size(-2), device=x.device)
             mask = k_positions.unsqueeze(0) <= q_positions.unsqueeze(1)
@@ -118,10 +116,8 @@ class GPITModel(nn.Module):
         logits = self.lm_head(self.final_norm(x))
         loss = None
         if targets is not None:
-            loss = F.cross_entropy(
-                logits.reshape(-1, logits.size(-1)),
-                targets.reshape(-1), ignore_index=-100,
-            )
+            loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)),
+                                   targets.reshape(-1), ignore_index=-100)
         if return_cache:
             return logits, loss, tuple(presents) if use_cache else None
         return logits, loss
@@ -129,25 +125,31 @@ class GPITModel(nn.Module):
     @torch.no_grad()
     def generate(self, input_ids, max_new_tokens=160, temperature=0.8,
                  top_k=40, top_p=0.9, repetition_penalty=1.08,
-                 eos_token_id=None, cancel_event=None):
+                 eos_token_id=None, cancel_event=None, past_key_values=None,
+                 cached_prefix_length=0, return_cache=False):
         if temperature <= 0:
             raise ValueError("temperature must be positive")
         if max_new_tokens < 0:
             raise ValueError("max_new_tokens must not be negative")
         self.eval()
         output = input_ids
-        current = output[:, -self.config.block_size:]
-        past_key_values = None
-
+        if past_key_values is not None:
+            if not 0 < cached_prefix_length < input_ids.size(1):
+                raise ValueError("cached_prefix_length must be within the input sequence")
+            if past_key_values[0][0].size(-2) != cached_prefix_length:
+                raise ValueError("cached prefix length does not match KV cache")
+            current = input_ids[:, cached_prefix_length:]
+            if cached_prefix_length + current.size(1) > self.config.block_size:
+                current = input_ids[:, -self.config.block_size:]
+                past_key_values = None
+        else:
+            current = output[:, -self.config.block_size:]
         for _ in range(max_new_tokens):
             if cancel_event is not None and cancel_event.is_set():
                 break
-            if past_key_values is not None:
-                cached_length = past_key_values[0][0].size(-2)
-                if cached_length >= self.config.block_size:
-                    current = output[:, -self.config.block_size:]
-                    past_key_values = None
-
+            if past_key_values is not None and past_key_values[0][0].size(-2) + current.size(1) > self.config.block_size:
+                current = output[:, -self.config.block_size:]
+                past_key_values = None
             logits, _, past_key_values = self(
                 current, past_key_values=past_key_values,
                 use_cache=True, return_cache=True,
@@ -157,15 +159,11 @@ class GPITModel(nn.Module):
                 for row in range(scores.size(0)):
                     used = output[row].unique()
                     vals = scores[row, used]
-                    scores[row, used] = torch.where(
-                        vals < 0, vals * repetition_penalty,
-                        vals / repetition_penalty,
-                    )
+                    scores[row, used] = torch.where(vals < 0, vals * repetition_penalty,
+                                                    vals / repetition_penalty)
             scores = scores / temperature
             if top_k > 0:
-                cutoff = torch.topk(
-                    scores, min(top_k, scores.size(-1)), dim=-1
-                ).values[:, -1, None]
+                cutoff = torch.topk(scores, min(top_k, scores.size(-1)), dim=-1).values[:, -1, None]
                 scores = scores.masked_fill(scores < cutoff, -float("inf"))
             if 0 < top_p < 1:
                 sorted_scores, indices = torch.sort(scores, descending=True, dim=-1)
@@ -173,9 +171,7 @@ class GPITModel(nn.Module):
                 remove = cumulative > top_p
                 remove[:, 1:] = remove[:, :-1].clone()
                 remove[:, 0] = False
-                scores = scores.scatter(
-                    1, indices, sorted_scores.masked_fill(remove, -float("inf"))
-                )
+                scores = scores.scatter(1, indices, sorted_scores.masked_fill(remove, -float("inf")))
             probabilities = F.softmax(scores, dim=-1)
             if not torch.isfinite(probabilities).all():
                 raise RuntimeError("Generation produced invalid sampling probabilities")
@@ -184,4 +180,6 @@ class GPITModel(nn.Module):
             if eos_token_id is not None and torch.all(next_token == eos_token_id):
                 break
             current = next_token
+        if return_cache:
+            return output, past_key_values
         return output
