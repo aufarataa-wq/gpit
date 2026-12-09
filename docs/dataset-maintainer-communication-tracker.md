@@ -2,7 +2,7 @@
 
 **Purpose:** Track clarification requests and evidence received for the six source groups declared by `sansaks/dataset_indonesia`.
 
-**Latest public check:** 2026-12-08 (Asia/Jakarta). One maintainer reply was found for the synthetic-data subset. The other accessible public channels showed no relevant clarification response during this check. The Azzindani discussion page could not be retrieved reliably, and private Mendeley email cannot be inspected here. **All six source groups remain HOLD and must stay excluded from training.**
+**Latest public check:** 2026-12-09 (Asia/Jakarta). No new maintainer or rights-holder reply was verified in the accessible public material during this check. The existing synthetic-data response in discussion #1 remains the only substantive reply recorded; it was already logged on 2026-12-08. The Hugging Face discussion-list endpoint was not accessible for the four checked dataset repositories in this run, so absence of additional replies there cannot be conclusively established. The public dataset pages/search results for Azzindani, Cendol, SNLI Indo, and indo_wiki showed no newly surfaced clarification response. Private Mendeley email remains inaccessible. **All six source groups remain HOLD and must stay excluded from training.** One maintainer reply was found for the synthetic-data subset. The other accessible public channels showed no relevant clarification response during this check. The Azzindani discussion page could not be retrieved reliably, and private Mendeley email cannot be inspected here. **All six source groups remain HOLD and must stay excluded from training.**
 
 This is an administrative evidence log, not legal advice or a legal determination. A sent message is not permission. A maintainer reply is evidence to review, not automatic approval.
 
@@ -117,3 +117,13 @@ Conditions and review date:
 - `docs/dataset-source-review.md`
 - `docs/dataset-candidate-register.md`
 - `tests/test_data_approval.py`
+
+
+## Public check log — 2026-12-09
+
+- No new maintainer/rights-holder response was verified compared with the 2026-12-08 tracker entry.
+- The existing `sansaks/dataset_indonesia` discussion #1 response from repository owner `sansaks` remains unchanged and was already documented above; it is not a new reply in this run.
+- Public Hugging Face dataset pages were rechecked for Azzindani/Indonesian_Regulation_QA, IndoNLP Cendol Collection v2, SNLI Indo on Mendeley Data, and sabilmakbar/indo_wiki. Search/indexed public material did not surface a new clarification response.
+- The Hugging Face discussion-list connector returned repository-not-found/not-visible errors for Azzindani, Cendol, sansaks, and sabilmakbar during this run. Therefore, a complete live-thread comparison for those repositories could not be confirmed.
+- The indonesian-nlp/wikipedia-id discussion endpoint was also not retrievable. Private Mendeley email was not inspected.
+- No source status was changed. All six groups remain HOLD; no data was downloaded or used for training.
