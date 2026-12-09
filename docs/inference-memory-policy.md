@@ -2,47 +2,59 @@
 
 ## One-second idle TTL
 
-The default reusable-session metadata cache policy is **1 second of inactivity**.
-The cache is bounded (default maximum: 256 entries), uses a monotonic clock,
-expires entries on access or insertion, and evicts least-recently-used entries
-when the bound is reached. The TTL is configurable by constructing
-`IdleSessionCache(ttl_seconds=...)`; production configuration should keep it at
-1.0 unless benchmark evidence justifies a reviewed change.
+GPIT uses a one-second inactivity TTL for two separate caches:
 
-The one-second TTL applies only to **idle reusable session state**. It does not
-cancel or evict an in-flight generation. The serving layer must keep active
-requests outside this idle cache and must release request-local tensors when
-generation completes or is cancelled. Session history needed for future turns
-should be persisted separately (for example in the application database) and
-re-tokenized/reconstructed after the short cache expires.
+1. A small Python-side session metadata cache (maximum 256 entries).
+2. A completed-session GPU KV cache (default maximum 16 sessions and 8,192
+   cached prefix tokens).
 
-## Important GPU distinction
+The KV cache is stored only after a generation has completed. Before a cached
+entry is used for a new turn, the server removes it from the idle cache and
+checks that the new token sequence begins with the exact cached prefix. A
+mismatch discards the entry and GPIT safely computes the prompt again. The
+cache is not reused for truncated context windows because their prefix cannot
+be proven to match the full conversation sequence.
 
-This policy is a bounded Python-side cache primitive. It does not yet provide
-paged attention, GPU KV-cache allocation, continuous batching, per-request GPU
-memory accounting, or a CUDA allocator purge. The current GPIT model generation
-path recomputes the prompt on each generation step and has no KV-cache interface.
-Therefore this commit is a safe foundation and testable session-expiry policy,
-not a claim that GPU VRAM is already automatically reclaimed in a production
-multi-user server.
+A background sweeper checks expiry every 100 milliseconds. At expiry, references
+to the KV tensors are dropped, making their memory eligible for reuse by
+PyTorch's CUDA caching allocator. A request that has taken a cache entry owns it
+for the duration of generation; the TTL sweeper cannot evict in-flight state.
+Cancellation and errors also leave request-local cache references to be released
+when the request exits.
 
-PyTorch/CUDA may retain freed blocks in its caching allocator for reuse. That
-reserved memory is not necessarily occupied by live tensors and should not be
-forcibly emptied after every request. Doing so can reduce throughput and cause
-expensive allocations. The runtime should monitor allocated and reserved VRAM
-separately, cap concurrency, enforce context/output limits, and benchmark actual
-workloads before setting user concurrency limits.
+The TTL is configurable with `--kv-ttl-seconds`, default 1.0. Capacity is
+bounded with `--kv-cache-max-entries` and `--kv-cache-max-tokens`. A session
+cache is an optimization only: the durable conversation history must remain in
+the application database and be sent again on the next turn.
 
-## Intended request lifecycle
+## What this does and does not free
 
-1. Validate request and enforce input/context/output limits.
-2. Admit it through a bounded queue/semaphore.
-3. Keep all in-flight request state alive until generation ends or is cancelled.
-4. Release request-local tensors and references in a `finally` block.
-5. Store only small, reusable, completed session metadata in the idle cache.
-6. Expire that idle entry after 1 second without access.
-7. Keep durable conversation history outside GPU memory; reconstruct context on
-   the next request if needed.
+When an idle KV entry expires, its live tensor references are released. This
+makes the associated VRAM available for reuse by the process allocator. CUDA
+may continue to report some of that memory as **reserved** rather than
+**allocated**; reserved blocks can still be reused by PyTorch. GPIT deliberately
+does not call `torch.cuda.empty_cache()` after every request because repeated
+allocator flushes can reduce throughput and increase allocation latency.
+
+The model weights remain resident on the GPU while the model is loaded. The TTL
+does not unload model weights, cancel active generation, or promise that the
+driver's reported reserved-memory number immediately falls. Metrics report
+allocated and reserved memory separately.
+
+## Safety limits and fallback
+
+- Active requests are kept outside the idle KV cache.
+- KV reuse requires an exact token-prefix match; otherwise the cache is discarded.
+- Cropped/overlong context windows are not retained as reusable session caches.
+- KV entries are bounded by both session count and total cached prefix tokens.
+- The inference semaphore bounds active generation; default concurrency is one.
+- Input, output, and HTTP body limits remain enforced.
+- Cancellation is cooperative and checked between generated tokens.
+
+If a cache expires or cannot be reused, GPIT recomputes the prompt from the
+conversation history. This can increase latency but does not change the answer's
+input context. A one-second TTL is an initial policy, not a proven optimum; it
+must be benchmarked on the actual checkpoint and target GPU.
 
 ## Verification
 
@@ -53,7 +65,7 @@ python -m compileall -q gpit tests
 python -m unittest discover -s tests -v
 ```
 
-The tests use a deterministic clock to verify the exact one-second expiry,
-refresh behavior, thread-safe bounded-cache implementation, and LRU eviction.
-A real GPU serving benchmark remains required before describing GPIT as
-production-ready or estimating supported concurrent users.
+Unit tests cover KV-cache equivalence, exact-prefix reuse rules, one-second
+expiry, capacity eviction, context limits, generation limits, and cancellation.
+A real GPU benchmark is still required before estimating VRAM per user or
+production concurrency.
