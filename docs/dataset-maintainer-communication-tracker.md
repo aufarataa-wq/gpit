@@ -127,3 +127,13 @@ Conditions and review date:
 - The Hugging Face discussion-list connector returned repository-not-found/not-visible errors for Azzindani, Cendol, sansaks, and sabilmakbar during this run. Therefore, a complete live-thread comparison for those repositories could not be confirmed.
 - The indonesian-nlp/wikipedia-id discussion endpoint was also not retrievable. Private Mendeley email was not inspected.
 - No source status was changed. All six groups remain HOLD; no data was downloaded or used for training.
+
+
+## Public check log — 2026-12-10
+
+- Rechecked the live Hugging Face Community pages for Azzindani/Indonesian_Regulation_QA, IndoNLP Cendol Collection v2, indonesian-nlp/wikipedia-id, sansaks/dataset_indonesia, and sabilmakbar/indo_wiki, plus the public Mendeley SNLI Indo record.
+- **No new maintainer/rights-holder clarification was found for Azzindani, Cendol, wikipedia-id, or indo_wiki.** The visible recent threads on Azzindani (#2), Cendol (#2), and indo_wiki (#2) are requests authored by `syaddad-ai`, not maintainer replies. The wikipedia-id Community page still shows only the old automated Librarian Bot PR; no current clarification request or maintainer answer was visible there.
+- **Synthetic subset: live page contains a maintainer comment by `sansaks` marked Owner.** It repeats the substantive claims already recorded in the section above: CC0-1.0 for the 40,955 training and 4,594 validation records in `project_synthetic_generator`; deterministic in-house Python generation; no external LLM; claimed record-level provenance; and claimed permission for training and checkpoint distribution. The live page shows the thread opened about one hour ago and the owner comment about 21 minutes ago at the time of inspection. This conflicts with the prior log's stated receipt date of 2026-12-08 even though the text is materially the same. Preserve the earlier evidence assessment, flag the timestamp discrepancy for reconciliation, and do not count the repeated text as additional independent evidence.
+- Public Mendeley record for SNLI Indo continues to identify CC BY 4.0 and lists I Made Suwija Putra, Daniel Siahaan, and Ahmad Saikhu as contributors. This is dataset-page metadata, not a new response from a maintainer or rights holder; it does not resolve the underlying SNLI rights chain or confirm all intended downstream uses.
+- No private Mendeley email was inspected. The Hugging Face connector's discussion-list calls returned not-found/not-visible errors, so this check relied on the publicly rendered Community pages; inaccessible/private material cannot be ruled out.
+- No new rights decision is justified. **All six source groups remain HOLD.** No dataset was downloaded or used for training.
