@@ -1,0 +1,9 @@
+# Optional stack for Gemma 4 inference and QLoRA. Install after requirements.txt.
+transformers>=5.10.1
+accelerate>=1.10.0
+peft>=0.19.0
+trl>=0.16.0
+datasets>=3.0.0
+bitsandbytes>=0.46.0
+protobuf>=5.0.0
+sentencepiece>=0.2.0

@@ -1,0 +1,36 @@
+{
+  "model_id": "google/gemma-4-E4B-it",
+  "max_length": 2048,
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.0,
+  "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "exclude_modules": "model\\.(vision_tower|audio_tower)\\..*",
+  "training": {
+    "epochs": 1,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "optimizer": "paged_adamw_8bit",
+    "logging_steps": 10,
+    "learning_rate": 0.0002,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.03,
+    "lr_scheduler_type": "cosine",
+    "max_grad_norm": 1.0
+  },
+  "quantization": {
+    "load_in_4bit": true,
+    "quant_type": "nf4",
+    "double_quant": true,
+    "compute_dtype": "auto"
+  }
+}

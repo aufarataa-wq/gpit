@@ -1,0 +1,15 @@
+{
+  "model_id": "google/gemma-4-E4B-it",
+  "revision": null,
+  "device_map": "auto",
+  "load_in_4bit": true,
+  "max_input_tokens": 8192,
+  "max_new_tokens": 512,
+  "trust_remote_code": false,
+  "system_prompt": "Kamu adalah GPIT, asisten AI berbahasa Indonesia. Jawab dengan jelas, relevan, dan jujur. Jika tidak tahu, akui ketidakpastian dan jangan mengarang fakta.",
+  "generation": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "top_k": 40
+  }
+}
