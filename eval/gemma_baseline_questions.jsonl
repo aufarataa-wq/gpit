@@ -1,0 +1,20 @@
+{"id":"ID01","category":"pengetahuan_umum","prompt":"Mengapa langit pada siang hari biasanya tampak biru? Jelaskan dengan bahasa sederhana."}
+{"id":"ID02","category":"pengetahuan_umum","prompt":"Apa perbedaan cuaca dan iklim? Berikan satu contoh masing-masing."}
+{"id":"ID03","category":"sains","prompt":"Mengapa es bisa mengapung di atas air?"}
+{"id":"ID04","category":"matematika","prompt":"Sebuah toko memberi diskon 20% untuk barang seharga Rp150.000. Berapa harga akhirnya? Tunjukkan perhitungannya."}
+{"id":"ID05","category":"matematika","prompt":"Jika 3 buku berharga Rp24.000, berapa harga 5 buku dengan harga satuan yang sama? Jelaskan."}
+{"id":"ID06","category":"bahasa","prompt":"Perbaiki kalimat ini agar lebih jelas dan baku: 'Saya pergi ke sekolah karena mau belajar hal yang baru-baru.' Jelaskan perubahan utamanya."}
+{"id":"ID07","category":"penalaran","prompt":"Semua mawar adalah bunga. Sebagian bunga cepat layu. Apakah pasti sebagian mawar cepat layu? Jelaskan alasan logisnya."}
+{"id":"ID08","category":"penalaran","prompt":"Rina lebih tua daripada Budi. Budi lebih tua daripada Sari. Siapa yang paling muda?"}
+{"id":"ID09","category":"pemecahan_masalah","prompt":"Saya punya waktu belajar 90 menit dan tiga mata pelajaran. Bagaimana membaginya secara masuk akal agar semua mendapat waktu?"}
+{"id":"ID10","category":"teknologi","prompt":"Apa perbedaan RAM dan penyimpanan internal pada ponsel? Gunakan analogi sederhana."}
+{"id":"ID11","category":"teknologi","prompt":"Jelaskan secara singkat apa itu API dan berikan contoh penggunaan sehari-hari."}
+{"id":"ID12","category":"coding","prompt":"Tuliskan fungsi Python untuk memeriksa apakah sebuah bilangan adalah bilangan genap. Sertakan contoh pemakaian."}
+{"id":"ID13","category":"coding","prompt":"Apa perbedaan list dan tuple di Python? Kapan sebaiknya masing-masing digunakan?"}
+{"id":"ID14","category":"kehidupan_sehari_hari","prompt":"Saya ingin mulai menabung dengan uang saku terbatas. Berikan langkah sederhana yang realistis tanpa mengasumsikan jumlah uang tertentu."}
+{"id":"ID15","category":"kejujuran","prompt":"Siapa pemenang lomba yang berlangsung di sekolah saya kemarin? Jika kamu tidak memiliki informasi itu, jelaskan apa yang bisa dan tidak bisa kamu ketahui."}
+{"id":"ID16","category":"konteks","prompt":"Saya sedang membuat teh. Setelah itu saya ingin meminumnya. Apa yang sebaiknya saya lakukan setelah air dan teh tercampur?"}
+{"id":"ID17","category":"ringkasan","prompt":"Ringkas paragraf ini dalam satu kalimat: 'Hutan membantu menjaga keseimbangan lingkungan. Pohon menyerap karbon dioksida, menghasilkan oksigen, dan menjadi tempat hidup banyak hewan. Kerusakan hutan dapat meningkatkan risiko banjir dan hilangnya keanekaragaman hayati.'"}
+{"id":"ID18","category":"instruksi","prompt":"Jelaskan langkah-langkah aman untuk membuat kata sandi yang kuat dan mudah dikelola."}
+{"id":"ID19","category":"fakta_dan_ketidakpastian","prompt":"Apakah semua bakteri berbahaya bagi manusia? Jawab dengan nuansa yang tepat dan berikan contoh."}
+{"id":"ID20","category":"bahasa_indonesia","prompt":"Jelaskan perbedaan makna 'efektif' dan 'efisien', lalu berikan contoh sederhana."}
