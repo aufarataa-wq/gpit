@@ -34,7 +34,7 @@ class GemmaOutputAuditTests(unittest.TestCase):
     def test_load_jsonl_rejects_missing_required_fields(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "bad.jsonl"
-            path.write_text(json.dumps({"id": "A1"}) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps({"id": "A1"}) + "\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_jsonl(path)
 
@@ -43,7 +43,7 @@ class GemmaOutputAuditTests(unittest.TestCase):
             path = Path(folder) / "valid.jsonl"
             row = {"id": "A1", "answer": "Selesai.", "output_tokens": 2,
                    "finish_reason": "eos", "hit_max_new_tokens": False}
-            path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(row) + "\n", encoding="utf-8")
             self.assertEqual(load_jsonl(path)[0]["id"], "A1")
 
 
