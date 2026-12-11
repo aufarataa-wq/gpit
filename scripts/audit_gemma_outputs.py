@@ -153,7 +153,7 @@ def main() -> int:
     report = audit_rows(rows, expected_ids)
     report_path = args.report or args.input.with_suffix(".audit.json")
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"Jawaban diperiksa: {report['rows']}")
     print(f"Rata-rata output token: {report['average_output_tokens']}")
