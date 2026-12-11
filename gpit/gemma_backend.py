@@ -43,7 +43,7 @@ def build_generation_kwargs(
     temperature: float,
     top_p: float,
     top_k: int,
-    eos_token_id: int | None = None,
+    eos_token_id: int | list[int] | None = None,
     pad_token_id: int | None = None,
     repetition_penalty: float = 1.0,
 ):
@@ -58,6 +58,14 @@ def build_generation_kwargs(
         raise ValueError("top_k must be a non-negative integer")
     if isinstance(repetition_penalty, bool) or not isinstance(repetition_penalty, (int, float)) or repetition_penalty < 1.0:
         raise ValueError("repetition_penalty must be a number greater than or equal to 1.0")
+    if eos_token_id is not None and not (
+        isinstance(eos_token_id, int)
+        or (
+            isinstance(eos_token_id, list)
+            and all(isinstance(token_id, int) and not isinstance(token_id, bool) for token_id in eos_token_id)
+        )
+    ):
+        raise ValueError("eos_token_id must be an integer, a list of integers, or None")
 
     kwargs: dict[str, Any] = {
         "max_new_tokens": max_new_tokens,
@@ -79,6 +87,31 @@ def build_generation_kwargs(
     if pad_token_id is not None:
         kwargs["pad_token_id"] = pad_token_id
     return kwargs
+
+
+def parse_assistant_content(tokenizer: Any, response_ids: Any, prompt_ids: Any) -> tuple[str, bool]:
+    """Parse Gemma's structured response and return only its user-facing content.
+
+    Gemma 4's tokenizer response schema separates the optional 'thinking'
+    channel from 'content'. Passing prompt_ids as the prefix is important
+    because the chat template may already have emitted part of the assistant
+    header. Never fall back to decoding the unparsed response: that could
+    expose internal thinking text to the caller.
+    """
+    parser = getattr(tokenizer, "parse_response", None)
+    if not callable(parser):
+        raise RuntimeError(
+            "This Transformers tokenizer does not expose parse_response; "
+            "install the repository's supported Transformers version."
+        )
+    parsed = parser(response_ids, prefix=prompt_ids)
+    if not isinstance(parsed, dict):
+        raise RuntimeError("Gemma response parser returned an unexpected structure")
+    content = parsed.get("content")
+    if not isinstance(content, str):
+        raise RuntimeError("Gemma response parser did not return a text content field")
+    thinking = parsed.get("thinking")
+    return content.strip(), isinstance(thinking, str) and bool(thinking.strip())
 
 
 class GemmaBackend:
@@ -182,20 +215,29 @@ class GemmaBackend:
         input_device = self.model.get_input_embeddings().weight.device
         inputs = inputs.to(input_device)
         tokenizer = self.processor.tokenizer
+        # Gemma 4's published generation_config includes all end-of-message
+        # IDs (<eos>, <turn|>, and <|tool_response|>), not only eos_token_id.
+        model_eos_ids = getattr(self.model.generation_config, "eos_token_id", None)
+        if model_eos_ids is None:
+            model_eos_ids = tokenizer.eos_token_id
         generation_kwargs = build_generation_kwargs(
             max_new_tokens=max_new_tokens,
             temperature=temperature,
             top_p=top_p,
             top_k=top_k,
-            eos_token_id=tokenizer.eos_token_id,
+            eos_token_id=model_eos_ids,
             pad_token_id=tokenizer.pad_token_id,
             repetition_penalty=repetition_penalty,
         )
         with self.torch.inference_mode():
             output_ids = self.model.generate(**inputs, **generation_kwargs)
         answer_ids = output_ids[0, input_tokens:]
-        answer = self.processor.decode(answer_ids, skip_special_tokens=True).strip()
-        eos_ids = tokenizer.eos_token_id
+        answer, thinking_detected = parse_assistant_content(
+            tokenizer,
+            answer_ids,
+            input_ids[0],
+        )
+        eos_ids = model_eos_ids
         if isinstance(eos_ids, int):
             eos_ids = [eos_ids]
         elif eos_ids is None:
@@ -211,6 +253,7 @@ class GemmaBackend:
         )
         return {
             "answer": answer,
+            "thinking_detected": thinking_detected,
             "model_id": self.model_id,
             "device": self.device,
             "input_tokens": input_tokens,
