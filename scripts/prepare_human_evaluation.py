@@ -32,10 +32,12 @@ def read_jsonl(path: Path, *, required: tuple[str, ...]) -> list[dict[str, Any]]
     return rows
 
 
-def unique_index(rows: list[dict[str, Any]], source: str) -> dict[str, dict[str, Any]]:
+def unique_index(
+    rows: list[dict[str, Any]], source: str, id_field: str = "id"
+) -> dict[str, dict[str, Any]]:
     indexed: dict[str, dict[str, Any]] = {}
     for row in rows:
-        case_id = row.get("id")
+        case_id = row.get(id_field)
         if not isinstance(case_id, str) or not case_id.strip():
             raise ValueError(f"ID kosong/tidak valid pada {source}")
         if case_id in indexed:
@@ -53,7 +55,7 @@ def prepare_review(
 ) -> list[dict[str, Any]]:
     answer_by_id = unique_index(answers, "jawaban")
     question_by_id = unique_index(questions, "pertanyaan")
-    rubric_by_id = unique_index(rubric, "rubrik")
+    rubric_by_id = unique_index(rubric, "rubrik", id_field="case_id")
     if set(answer_by_id) != set(question_by_id):
         missing = sorted(set(question_by_id) - set(answer_by_id))
         unexpected = sorted(set(answer_by_id) - set(question_by_id))
@@ -68,9 +70,13 @@ def prepare_review(
         case_id = question["id"]
         answer = answer_by_id[case_id]
         criteria = rubric_by_id[case_id]
+        if not isinstance(question.get("prompt"), str) or not question["prompt"].strip():
+            raise ValueError(f"Prompt kosong/tidak berupa teks untuk {case_id}")
         if not isinstance(answer.get("answer"), str) or not answer["answer"].strip():
             raise ValueError(f"Jawaban kosong/tidak berupa teks untuk {case_id}")
         dimensions = criteria["dimensions"]
+        if not isinstance(dimensions, list) or not dimensions:
+            raise ValueError(f"Dimensi rubrik kosong/tidak valid untuk {case_id}")
         output.append({
             "id": case_id,
             "category": question.get("category", ""),
@@ -122,9 +128,9 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8") as stream:
         for row in review:
-            stream.write(json.dumps(row, ensure_ascii=False) + "\\n")
+            stream.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"Kasus siap ditinjau manusia: {len(review)}")
-    print(f"Skor otomatis: tidak ada")
+    print("Skor otomatis: tidak ada")
     print(f"File review: {args.output}")
     return 0
 
