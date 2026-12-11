@@ -195,17 +195,10 @@ class GemmaBackend:
         if max_new_tokens > self.max_new_tokens:
             raise ValueError(f"max_new_tokens cannot exceed {self.max_new_tokens}")
         messages = build_chat_messages(system, prompt, history)
-        template_messages = [
-            {
-                "role": message["role"],
-                "content": [{"type": "text", "text": message["content"]}],
-            }
-            for message in messages
-        ]
-        # Follow Gemma 4's documented processor path so its multimodal and
-        # chat-template metadata remain attached to the encoded inputs.
+        # This adapter currently accepts text-only turns. Keep the messages
+        # in Gemma 4's documented role/content-string format.
         inputs = self.processor.apply_chat_template(
-            template_messages,
+            messages,
             tokenize=True,
             return_dict=True,
             return_tensors="pt",
