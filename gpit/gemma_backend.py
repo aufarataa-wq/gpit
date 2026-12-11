@@ -60,6 +60,7 @@ def build_generation_kwargs(
         raise ValueError("repetition_penalty must be a number greater than or equal to 1.0")
     if eos_token_id is not None and not (
         isinstance(eos_token_id, int)
+        and not isinstance(eos_token_id, bool)
         or (
             isinstance(eos_token_id, list)
             and all(isinstance(token_id, int) and not isinstance(token_id, bool) for token_id in eos_token_id)
@@ -89,27 +90,29 @@ def build_generation_kwargs(
     return kwargs
 
 
-def parse_assistant_content(tokenizer: Any, response_ids: Any, prompt_ids: Any) -> tuple[str, bool]:
-    """Parse Gemma's structured response and return only its user-facing content.
+def parse_assistant_content(processor: Any, response_ids: Any, prompt_ids: Any) -> tuple[str, bool]:
+    """Decode and parse Gemma 4's structured response using its processor API.
 
-    Gemma 4's tokenizer response schema separates the optional 'thinking'
-    channel from 'content'. Passing prompt_ids as the prefix is important
-    because the chat template may already have emitted part of the assistant
-    header. Never fall back to decoding the unparsed response: that could
-    expose internal thinking text to the caller.
+    Keep special tokens during decoding: Gemma's parser needs channel and
+    turn-boundary markers to distinguish user-facing content from thinking.
+    The full prompt input_ids are supplied as prefix, as in the official
+    Gemma 4 examples. Never fall back to unparsed text.
     """
-    parser = getattr(tokenizer, "parse_response", None)
-    if not callable(parser):
+    decoder = getattr(processor, "decode", None)
+    parser = getattr(processor, "parse_response", None)
+    if not callable(decoder) or not callable(parser):
         raise RuntimeError(
-            "This Transformers tokenizer does not expose parse_response; "
-            "install the repository's supported Transformers version."
+            "This Transformers Gemma processor must expose decode and parse_response."
         )
-    parsed = parser(response_ids, prefix=prompt_ids)
+    response_text = decoder(response_ids, skip_special_tokens=False)
+    if not isinstance(response_text, str):
+        raise RuntimeError("Gemma processor decode did not return text")
+    parsed = parser(response_text, prefix=prompt_ids)
     if not isinstance(parsed, dict):
         raise RuntimeError("Gemma response parser returned an unexpected structure")
     content = parsed.get("content")
-    if not isinstance(content, str):
-        raise RuntimeError("Gemma response parser did not return a text content field")
+    if not isinstance(content, str) or not content.strip():
+        raise RuntimeError("Gemma response parser did not return non-empty text content")
     thinking = parsed.get("thinking")
     return content.strip(), isinstance(thinking, str) and bool(thinking.strip())
 
@@ -199,13 +202,16 @@ class GemmaBackend:
             }
             for message in messages
         ]
-        rendered = self.processor.apply_chat_template(
+        # Follow Gemma 4's documented processor path so its multimodal and
+        # chat-template metadata remain attached to the encoded inputs.
+        inputs = self.processor.apply_chat_template(
             template_messages,
-            tokenize=False,
+            tokenize=True,
+            return_dict=True,
+            return_tensors="pt",
             add_generation_prompt=True,
             enable_thinking=False,
         )
-        inputs = self.processor(text=rendered, return_tensors="pt")
         input_ids = inputs["input_ids"]
         input_tokens = int(input_ids.shape[-1])
         if input_tokens > self.max_input_tokens:
@@ -233,9 +239,9 @@ class GemmaBackend:
             output_ids = self.model.generate(**inputs, **generation_kwargs)
         answer_ids = output_ids[0, input_tokens:]
         answer, thinking_detected = parse_assistant_content(
-            tokenizer,
+            self.processor,
             answer_ids,
-            input_ids[0],
+            inputs["input_ids"],
         )
         eos_ids = model_eos_ids
         if isinstance(eos_ids, int):
@@ -244,9 +250,9 @@ class GemmaBackend:
             eos_ids = []
         else:
             eos_ids = list(eos_ids)
-        ended_with_eos = bool(answer_ids.numel()) and any(
-            bool((answer_ids == token_id).any().item()) for token_id in eos_ids
-        )
+        # Generation stops on the first configured EOS ID; checking the final
+        # token avoids misclassifying a sequence containing an earlier marker.
+        ended_with_eos = bool(answer_ids.numel()) and int(answer_ids[-1].item()) in eos_ids
         output_tokens = int(answer_ids.shape[-1])
         finish_reason = "eos" if ended_with_eos else (
             "max_new_tokens" if output_tokens >= max_new_tokens else "stopped_other"
