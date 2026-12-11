@@ -52,12 +52,31 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 def load_expected_ids(path: Path | None) -> list[str] | None:
     if path is None:
         return None
-    cases = load_jsonl(path)
-    return [str(row["id"]) for row in cases]
+    expected_ids: list[str] = []
+    with path.open(encoding="utf-8") as stream:
+        for line_number, line in enumerate(stream, start=1):
+            if not line.strip():
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"JSON pertanyaan tidak valid pada baris {line_number}: {exc}") from exc
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"].strip():
+                raise ValueError(f"Baris pertanyaan {line_number} harus berupa objek dengan id teks yang tidak kosong")
+            expected_ids.append(item["id"])
+    if not expected_ids:
+        raise ValueError("File pertanyaan acuan kosong")
+    if len(expected_ids) != len(set(expected_ids)):
+        raise ValueError("ID pertanyaan acuan duplikat ditemukan")
+    return expected_ids
 
 
 def audit_rows(rows: list[dict[str, Any]], expected_ids: list[str] | None = None) -> dict[str, Any]:
+    if not rows:
+        raise ValueError("Tidak ada baris jawaban untuk diaudit")
     row_ids = [str(row.get("id", "")) for row in rows]
+    if any(not case_id.strip() for case_id in row_ids):
+        raise ValueError("Setiap jawaban harus memiliki ID yang tidak kosong")
     if len(row_ids) != len(set(row_ids)):
         raise ValueError("ID jawaban duplikat ditemukan")
     issues: list[dict[str, str]] = []
@@ -109,8 +128,12 @@ def audit_rows(rows: list[dict[str, Any]], expected_ids: list[str] | None = None
             issues.append({"id": case_id, "flag": "possible_internal_marker", "detail": "Ditemukan penanda/ungkapan yang perlu diperiksa manual."})
 
     actual_ids = [str(row["id"]) for row in rows]
-    missing_ids = sorted(set(expected_ids or []) - set(actual_ids))
-    unexpected_ids = sorted(set(actual_ids) - set(expected_ids or []))
+    if expected_ids is None:
+        missing_ids: list[str] = []
+        unexpected_ids: list[str] = []
+    else:
+        missing_ids = sorted(set(expected_ids) - set(actual_ids))
+        unexpected_ids = sorted(set(actual_ids) - set(expected_ids))
     if expected_ids is not None:
         for case_id in missing_ids:
             issues.append({"id": case_id, "flag": "missing_expected_id", "detail": "ID pertanyaan tidak memiliki jawaban."})
