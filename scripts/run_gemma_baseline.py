@@ -10,6 +10,13 @@ import json
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+import sys
+
+# Running this file by path puts scripts/ on sys.path, not the repository root.
+# Add the project root so the local gpit package is importable in Colab and CLI use.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from gpit.gemma_backend import DEFAULT_MODEL_ID, GemmaBackend
 
