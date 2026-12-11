@@ -45,6 +45,7 @@ def build_generation_kwargs(
     top_k: int,
     eos_token_id: int | None = None,
     pad_token_id: int | None = None,
+    repetition_penalty: float = 1.0,
 ):
     """Build validated Transformers generation options without importing torch."""
     if isinstance(max_new_tokens, bool) or not isinstance(max_new_tokens, int) or max_new_tokens < 1:
@@ -55,10 +56,13 @@ def build_generation_kwargs(
         raise ValueError("top_p must be in the interval (0, 1]")
     if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 0:
         raise ValueError("top_k must be a non-negative integer")
+    if isinstance(repetition_penalty, bool) or not isinstance(repetition_penalty, (int, float)) or repetition_penalty < 1.0:
+        raise ValueError("repetition_penalty must be a number greater than or equal to 1.0")
 
     kwargs: dict[str, Any] = {
         "max_new_tokens": max_new_tokens,
         "use_cache": True,
+        "repetition_penalty": float(repetition_penalty),
     }
     if temperature == 0:
         kwargs["do_sample"] = False
@@ -150,6 +154,7 @@ class GemmaBackend:
         temperature: float = 0.7,
         top_p: float = 0.9,
         top_k: int = 40,
+        repetition_penalty: float = 1.0,
     ) -> dict[str, Any]:
         if max_new_tokens > self.max_new_tokens:
             raise ValueError(f"max_new_tokens cannot exceed {self.max_new_tokens}")
@@ -184,17 +189,34 @@ class GemmaBackend:
             top_k=top_k,
             eos_token_id=tokenizer.eos_token_id,
             pad_token_id=tokenizer.pad_token_id,
+            repetition_penalty=repetition_penalty,
         )
         with self.torch.inference_mode():
             output_ids = self.model.generate(**inputs, **generation_kwargs)
         answer_ids = output_ids[0, input_tokens:]
         answer = self.processor.decode(answer_ids, skip_special_tokens=True).strip()
+        eos_ids = tokenizer.eos_token_id
+        if isinstance(eos_ids, int):
+            eos_ids = [eos_ids]
+        elif eos_ids is None:
+            eos_ids = []
+        else:
+            eos_ids = list(eos_ids)
+        ended_with_eos = bool(answer_ids.numel()) and any(
+            bool((answer_ids == token_id).any().item()) for token_id in eos_ids
+        )
+        output_tokens = int(answer_ids.shape[-1])
+        finish_reason = "eos" if ended_with_eos else (
+            "max_new_tokens" if output_tokens >= max_new_tokens else "stopped_other"
+        )
         return {
             "answer": answer,
             "model_id": self.model_id,
             "device": self.device,
             "input_tokens": input_tokens,
-            "output_tokens": int(answer_ids.shape[-1]),
+            "output_tokens": output_tokens,
+            "finish_reason": finish_reason,
+            "hit_max_new_tokens": finish_reason == "max_new_tokens",
             "kv_cache_reused": False,
             "cache_note": "Transformers manages request-local KV cache; no cross-request cache is retained.",
         }
