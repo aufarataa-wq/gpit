@@ -43,7 +43,7 @@ def build_generation_kwargs(
     temperature: float,
     top_p: float,
     top_k: int,
-    eos_token_id: int | None = None,
+    eos_token_id: int | list[int] | None = None,
     pad_token_id: int | None = None,
     repetition_penalty: float = 1.0,
 ):
@@ -58,6 +58,15 @@ def build_generation_kwargs(
         raise ValueError("top_k must be a non-negative integer")
     if isinstance(repetition_penalty, bool) or not isinstance(repetition_penalty, (int, float)) or repetition_penalty < 1.0:
         raise ValueError("repetition_penalty must be a number greater than or equal to 1.0")
+    if eos_token_id is not None and not (
+        isinstance(eos_token_id, int)
+        and not isinstance(eos_token_id, bool)
+        or (
+            isinstance(eos_token_id, list)
+            and all(isinstance(token_id, int) and not isinstance(token_id, bool) for token_id in eos_token_id)
+        )
+    ):
+        raise ValueError("eos_token_id must be an integer, a list of integers, or None")
 
     kwargs: dict[str, Any] = {
         "max_new_tokens": max_new_tokens,
@@ -79,6 +88,33 @@ def build_generation_kwargs(
     if pad_token_id is not None:
         kwargs["pad_token_id"] = pad_token_id
     return kwargs
+
+
+def parse_assistant_content(processor: Any, response_ids: Any, prompt_ids: Any) -> tuple[str, bool]:
+    """Decode and parse Gemma 4's structured response using its processor API.
+
+    Keep special tokens during decoding: Gemma's parser needs channel and
+    turn-boundary markers to distinguish user-facing content from thinking.
+    The full prompt input_ids are supplied as prefix, as in the official
+    Gemma 4 examples. Never fall back to unparsed text.
+    """
+    decoder = getattr(processor, "decode", None)
+    parser = getattr(processor, "parse_response", None)
+    if not callable(decoder) or not callable(parser):
+        raise RuntimeError(
+            "This Transformers Gemma processor must expose decode and parse_response."
+        )
+    response_text = decoder(response_ids, skip_special_tokens=False)
+    if not isinstance(response_text, str):
+        raise RuntimeError("Gemma processor decode did not return text")
+    parsed = parser(response_text, prefix=prompt_ids)
+    if not isinstance(parsed, dict):
+        raise RuntimeError("Gemma response parser returned an unexpected structure")
+    content = parsed.get("content")
+    if not isinstance(content, str) or not content.strip():
+        raise RuntimeError("Gemma response parser did not return non-empty text content")
+    thinking = parsed.get("thinking")
+    return content.strip(), isinstance(thinking, str) and bool(thinking.strip())
 
 
 class GemmaBackend:
@@ -159,20 +195,16 @@ class GemmaBackend:
         if max_new_tokens > self.max_new_tokens:
             raise ValueError(f"max_new_tokens cannot exceed {self.max_new_tokens}")
         messages = build_chat_messages(system, prompt, history)
-        template_messages = [
-            {
-                "role": message["role"],
-                "content": [{"type": "text", "text": message["content"]}],
-            }
-            for message in messages
-        ]
-        rendered = self.processor.apply_chat_template(
-            template_messages,
-            tokenize=False,
+        # This adapter currently accepts text-only turns. Keep the messages
+        # in Gemma 4's documented role/content-string format.
+        inputs = self.processor.apply_chat_template(
+            messages,
+            tokenize=True,
+            return_dict=True,
+            return_tensors="pt",
             add_generation_prompt=True,
             enable_thinking=False,
         )
-        inputs = self.processor(text=rendered, return_tensors="pt")
         input_ids = inputs["input_ids"]
         input_tokens = int(input_ids.shape[-1])
         if input_tokens > self.max_input_tokens:
@@ -182,35 +214,45 @@ class GemmaBackend:
         input_device = self.model.get_input_embeddings().weight.device
         inputs = inputs.to(input_device)
         tokenizer = self.processor.tokenizer
+        # Gemma 4's published generation_config includes all end-of-message
+        # IDs (<eos>, <turn|>, and <|tool_response|>), not only eos_token_id.
+        model_eos_ids = getattr(self.model.generation_config, "eos_token_id", None)
+        if model_eos_ids is None:
+            model_eos_ids = tokenizer.eos_token_id
         generation_kwargs = build_generation_kwargs(
             max_new_tokens=max_new_tokens,
             temperature=temperature,
             top_p=top_p,
             top_k=top_k,
-            eos_token_id=tokenizer.eos_token_id,
+            eos_token_id=model_eos_ids,
             pad_token_id=tokenizer.pad_token_id,
             repetition_penalty=repetition_penalty,
         )
         with self.torch.inference_mode():
             output_ids = self.model.generate(**inputs, **generation_kwargs)
         answer_ids = output_ids[0, input_tokens:]
-        answer = self.processor.decode(answer_ids, skip_special_tokens=True).strip()
-        eos_ids = tokenizer.eos_token_id
+        answer, thinking_detected = parse_assistant_content(
+            self.processor,
+            answer_ids,
+            inputs["input_ids"],
+        )
+        eos_ids = model_eos_ids
         if isinstance(eos_ids, int):
             eos_ids = [eos_ids]
         elif eos_ids is None:
             eos_ids = []
         else:
             eos_ids = list(eos_ids)
-        ended_with_eos = bool(answer_ids.numel()) and any(
-            bool((answer_ids == token_id).any().item()) for token_id in eos_ids
-        )
+        # Generation stops on the first configured EOS ID; checking the final
+        # token avoids misclassifying a sequence containing an earlier marker.
+        ended_with_eos = bool(answer_ids.numel()) and int(answer_ids[-1].item()) in eos_ids
         output_tokens = int(answer_ids.shape[-1])
         finish_reason = "eos" if ended_with_eos else (
             "max_new_tokens" if output_tokens >= max_new_tokens else "stopped_other"
         )
         return {
             "answer": answer,
+            "thinking_detected": thinking_detected,
             "model_id": self.model_id,
             "device": self.device,
             "input_tokens": input_tokens,
