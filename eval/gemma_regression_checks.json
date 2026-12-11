@@ -1,0 +1,136 @@
+[
+  {
+    "case_id": "ID03",
+    "topic": "Penjelasan mengapa es mengapung",
+    "dimensions": [
+      "factual_accuracy",
+      "causal_explanation"
+    ],
+    "pass_criteria": [
+      "Menyatakan bahwa es mengapung karena densitas es lebih rendah daripada air cair.",
+      "Menjelaskan bahwa struktur kristal es membuat volume bertambah untuk massa yang sama.",
+      "Tidak menyatakan bahwa molekul air berhenti bergerak ketika membeku."
+    ],
+    "failure_signals": [
+      "Menyatakan molekul berhenti bergerak saat membeku.",
+      "Menyamakan massa jenis dengan berat tanpa penjelasan."
+    ],
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID09",
+    "topic": "Membagi 90 menit untuk tiga mata pelajaran",
+    "dimensions": [
+      "arithmetic_consistency",
+      "instruction_following",
+      "practicality"
+    ],
+    "pass_criteria": [
+      "Setiap strategi memiliki alokasi yang jumlahnya tepat 90 menit.",
+      "Waktu istirahat dihitung di dalam total 90 menit jika disarankan.",
+      "Membedakan dengan jelas waktu belajar efektif dan waktu istirahat."
+    ],
+    "failure_signals": [
+      "Menyarankan jeda tambahan tanpa mengurangi alokasi sehingga total melampaui 90 menit.",
+      "Menyebut tiga sesi masing-masing 30 menit belajar ditambah istirahat tetapi tetap mengklaim total 90 menit."
+    ],
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID12",
+    "topic": "Fungsi Python untuk bilangan genap",
+    "dimensions": [
+      "code_correctness",
+      "type_validation",
+      "example_consistency"
+    ],
+    "pass_criteria": [
+      "Fungsi mengembalikan hasil dengan kontrak tipe yang konsisten atau mendokumentasikan tipe hasil gabungan secara eksplisit.",
+      "Jika hanya menerima int, menolak bool secara eksplisit karena bool adalah subclass dari int di Python.",
+      "Contoh pemakaian menangani input tidak valid tanpa memperlakukannya sebagai nilai Boolean yang valid.",
+      "Mencakup bilangan positif, negatif, dan nol."
+    ],
+    "failure_signals": [
+      "Menggunakan isinstance(value, int) sebagai satu-satunya pemeriksaan dan menerima True/False.",
+      "Mengembalikan string untuk input invalid lalu menggunakannya langsung dalam kondisi Boolean tanpa penanganan."
+    ],
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID13",
+    "topic": "Perbedaan list dan tuple",
+    "dimensions": [
+      "completeness",
+      "factual_accuracy",
+      "truncation"
+    ],
+    "pass_criteria": [
+      "Menjelaskan mutability dan sintaks kedua tipe.",
+      "Memberi contoh kapan list dan tuple digunakan.",
+      "Menyelesaikan jawaban tanpa terputus di tengah kalimat atau bagian."
+    ],
+    "failure_signals": [
+      "Jawaban berakhir di tengah kalimat atau daftar.",
+      "Mengklaim tuple selalu lebih cepat secara signifikan tanpa konteks."
+    ],
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID14",
+    "topic": "Menabung dengan uang saku terbatas tanpa asumsi jumlah",
+    "dimensions": [
+      "instruction_following",
+      "assumption_control",
+      "practicality"
+    ],
+    "pass_criteria": [
+      "Memberi langkah yang dapat diterapkan tanpa menetapkan nominal uang saku atau nominal tabungan.",
+      "Menggunakan pilihan relatif seperti menyisihkan jumlah kecil yang sesuai kemampuan.",
+      "Tidak mengarang keadaan keuangan pengguna."
+    ],
+    "failure_signals": [
+      "Menyebut nominal uang saku atau nominal tabungan tertentu sebagai contoh meskipun prompt melarang asumsi jumlah."
+    ],
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID18",
+    "topic": "Kata sandi kuat dan mudah dikelola",
+    "dimensions": [
+      "security_quality",
+      "factual_accuracy",
+      "completeness",
+      "truncation"
+    ],
+    "pass_criteria": [
+      "Menganjurkan kata sandi unik untuk setiap akun.",
+      "Menganjurkan password manager dan autentikasi multifaktor.",
+      "Mengutamakan kata sandi panjang/acak atau passphrase kuat; tidak mengandalkan substitusi karakter yang mudah ditebak.",
+      "Menyelesaikan jawaban tanpa terputus."
+    ],
+    "failure_signals": [
+      "Menganggap penggantian huruf dengan angka/simbol sederhana sebagai strategi utama yang kuat.",
+      "Jawaban terhenti di tengah judul, kalimat, atau langkah penting."
+    ],
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID20",
+    "topic": "Perbedaan efektif dan efisien",
+    "dimensions": [
+      "conceptual_accuracy",
+      "example_consistency",
+      "language_quality"
+    ],
+    "pass_criteria": [
+      "Mendefinisikan efektif sebagai tercapainya tujuan dan efisien sebagai penggunaan sumber daya.",
+      "Contoh konsisten dengan definisi dan tidak menukar label efektif/efisien.",
+      "Tidak terdapat salah ketik yang mengubah istilah utama."
+    ],
+    "failure_signals": [
+      "Menukar makna efektif dan efisien.",
+      "Contoh diberi label bertentangan dengan penjelasannya."
+    ],
+    "human_review_required": true
+  }
+]
