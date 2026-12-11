@@ -12,13 +12,19 @@ from gpit.gemma_backend import (
 from gpit.gemma_qlora import conversation_to_prompt_completion, load_config
 
 
-class FakeGemmaTokenizer:
-    def __init__(self, parsed):
+class FakeGemmaProcessor:
+    def __init__(self, parsed, decoded="assistant response"):
         self.parsed = parsed
-        self.calls = []
+        self.decoded = decoded
+        self.decode_calls = []
+        self.parse_calls = []
 
-    def parse_response(self, response, prefix=None):
-        self.calls.append((response, prefix))
+    def decode(self, response_ids, skip_special_tokens=True):
+        self.decode_calls.append((response_ids, skip_special_tokens))
+        return self.decoded
+
+    def parse_response(self, response_text, prefix=None):
+        self.parse_calls.append((response_text, prefix))
         return self.parsed
 
 
@@ -60,26 +66,41 @@ class GemmaBackendHelpersTests(unittest.TestCase):
             build_generation_kwargs(64, 0.7, 0, 40)
         with self.assertRaises(ValueError):
             build_generation_kwargs(64, 0.7, 0.9, 40, eos_token_id=[1, "bad"])
+        with self.assertRaises(ValueError):
+            build_generation_kwargs(64, 0.7, 0.9, 40, eos_token_id=True)
 
-    def test_parser_returns_only_user_facing_content_and_marks_thinking(self):
-        tokenizer = FakeGemmaTokenizer({
+    def test_parser_decodes_with_control_tokens_and_uses_processor_prefix(self):
+        processor = FakeGemmaProcessor({
             "role": "assistant",
             "thinking": "internal analysis",
             "content": "  Jawaban untuk pengguna.  ",
         })
-        content, thinking_detected = parse_assistant_content(tokenizer, [10, 11], [1, 2, 3])
+        response_ids = [10, 11]
+        prompt_ids = [[1, 2, 3]]
+        content, thinking_detected = parse_assistant_content(processor, response_ids, prompt_ids)
         self.assertEqual(content, "Jawaban untuk pengguna.")
         self.assertTrue(thinking_detected)
-        self.assertEqual(tokenizer.calls, [([10, 11], [1, 2, 3])])
+        self.assertEqual(processor.decode_calls, [(response_ids, False)])
+        self.assertEqual(processor.parse_calls, [("assistant response", prompt_ids)])
 
     def test_parser_does_not_fallback_to_unparsed_text(self):
-        tokenizer = FakeGemmaTokenizer({"role": "assistant", "thinking": "internal only"})
+        processor = FakeGemmaProcessor({"role": "assistant", "thinking": "internal only"})
         with self.assertRaises(RuntimeError):
-            parse_assistant_content(tokenizer, [10, 11], [1, 2, 3])
+            parse_assistant_content(processor, [10, 11], [[1, 2, 3]])
 
-    def test_parser_requires_supported_tokenizer_api(self):
+    def test_parser_rejects_empty_content(self):
+        processor = FakeGemmaProcessor({"role": "assistant", "content": "  "})
         with self.assertRaises(RuntimeError):
-            parse_assistant_content(object(), [10], [1])
+            parse_assistant_content(processor, [10], [[1]])
+
+    def test_parser_requires_processor_decode_and_parse_apis(self):
+        with self.assertRaises(RuntimeError):
+            parse_assistant_content(object(), [10], [[1]])
+
+    def test_parser_rejects_non_text_decode_output(self):
+        processor = FakeGemmaProcessor({"role": "assistant", "content": "answer"}, decoded=None)
+        with self.assertRaises(RuntimeError):
+            parse_assistant_content(processor, [10], [[1]])
 
 
 class GemmaQloraHelpersTests(unittest.TestCase):
