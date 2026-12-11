@@ -44,6 +44,7 @@ def main() -> int:
     parser.add_argument("--config", type=Path, default=Path("configs/gemma4-e4b-it.json"))
     parser.add_argument("--output", type=Path, default=Path("results/gemma-baseline.jsonl"))
     parser.add_argument("--max-new-tokens", type=int, default=192)
+    parser.add_argument("--repetition-penalty", type=float, default=1.05)
     args = parser.parse_args()
 
     cases = read_cases(args.cases)
@@ -73,6 +74,7 @@ def main() -> int:
                 temperature=0,
                 top_p=1,
                 top_k=0,
+                repetition_penalty=args.repetition_penalty,
             )
             elapsed = time.perf_counter() - started
             record = {
@@ -84,9 +86,12 @@ def main() -> int:
                 "device": result["device"],
                 "input_tokens": result["input_tokens"],
                 "output_tokens": result["output_tokens"],
+                "finish_reason": result["finish_reason"],
+                "hit_max_new_tokens": result["hit_max_new_tokens"],
+                "repetition_penalty": args.repetition_penalty,
                 "latency_seconds": round(elapsed, 3),
                 "run_started_utc": run_started,
-                "mode": "baseline_no_finetuning",
+                "mode": "decoding_experiment_no_finetuning",
             }
             output.write(json.dumps(record, ensure_ascii=False) + "\n")
             output.flush()
