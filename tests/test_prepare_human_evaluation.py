@@ -1,12 +1,11 @@
 import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from prepare_human_evaluation import prepare_review
+from prepare_human_evaluation import prepare_review, read_jsonl
 
 
 def question(case_id):
@@ -38,12 +37,12 @@ class PrepareHumanEvaluationTests(unittest.TestCase):
         self.assertEqual(rows[0]["review"]["overall_verdict"], "pending")
 
     def test_rejects_missing_answer(self):
-        with self.assertRaisesRegex(ValueError, "cakupan ID tidak cocok"):
+        with self.assertRaisesRegex(ValueError, "Cakupan ID tidak cocok"):
             prepare_review([answer("A")], [question("A"), question("B")],
                            [rubric("A"), rubric("B")])
 
     def test_rejects_unexpected_answer_id(self):
-        with self.assertRaisesRegex(ValueError, "cakupan ID tidak cocok"):
+        with self.assertRaisesRegex(ValueError, "Cakupan ID tidak cocok"):
             prepare_review([answer("A"), answer("X")], [question("A")],
                            [rubric("A")])
 
@@ -67,6 +66,15 @@ class PrepareHumanEvaluationTests(unittest.TestCase):
         self.assertEqual(rows[0]["run_metadata"]["output_tokens"], 12)
         self.assertNotIn("automatic_score", rows[0])
         self.assertIsNone(rows[0]["review"]["dimensions"]["accuracy"]["score"])
+
+    def test_real_benchmark_has_20_rubric_cases(self):
+        questions = read_jsonl(ROOT / "eval/gemma_baseline_questions.jsonl", required=("id", "prompt"))
+        rubric_rows = json.loads((ROOT / "eval/human_review_rubric.json").read_text(encoding="utf-8"))
+        fake_answers = [answer(row["id"]) for row in questions]
+        prepared = prepare_review(fake_answers, questions, rubric_rows, "test")
+        self.assertEqual(len(prepared), 20)
+        self.assertEqual({row["id"] for row in prepared}, {f"ID{i:02d}" for i in range(1, 21)})
+        self.assertTrue(all(row["review"]["overall_verdict"] == "pending" for row in prepared))
 
 
 if __name__ == "__main__":
