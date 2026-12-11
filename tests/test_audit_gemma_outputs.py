@@ -42,7 +42,7 @@ class GemmaOutputAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "cases.jsonl"
             path.write_text(
-                json.dumps({"id": "A1", "prompt": "Pertanyaan"}) + "\\n",
+                json.dumps({"id": "A1", "prompt": "Pertanyaan"}) + "\n",
                 encoding="utf-8",
             )
             self.assertEqual(load_expected_ids(path), ["A1"])
@@ -51,7 +51,7 @@ class GemmaOutputAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "cases.jsonl"
             record = json.dumps({"id": "A1", "prompt": "Pertanyaan"})
-            path.write_text(record + "\\n" + record + "\\n", encoding="utf-8")
+            path.write_text(record + "\n" + record + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "duplikat"):
                 load_expected_ids(path)
 
