@@ -1,0 +1,139 @@
+{
+  "benchmark": "Indonesian 20-question development benchmark",
+  "model": "google/gemma-4-E4B-it",
+  "run": {
+    "mode": "inference-only",
+    "max_new_tokens": 1024,
+    "repetition_penalty": 1.05,
+    "reported_rows": 20,
+    "reported_thinking_detected": 0,
+    "reported_hit_max_new_tokens": 2,
+    "reported_mean_output_tokens": 613.15,
+    "reported_finish_reasons": {
+      "eos": 18,
+      "max_new_tokens": 2
+    }
+  },
+  "review_status": "provisional_single_reviewer_not_independently_verified",
+  "score_scale": {
+    "0": "fail",
+    "1": "partial",
+    "2": "pass"
+  },
+  "case_scores": [
+    {
+      "case_id": "ID01",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID02",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID03",
+      "score": 0,
+      "verdict": "fail"
+    },
+    {
+      "case_id": "ID04",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID05",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID06",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID07",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID08",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID09",
+      "score": 1,
+      "verdict": "partial"
+    },
+    {
+      "case_id": "ID10",
+      "score": 1,
+      "verdict": "partial"
+    },
+    {
+      "case_id": "ID11",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID12",
+      "score": 1,
+      "verdict": "partial"
+    },
+    {
+      "case_id": "ID13",
+      "score": 1,
+      "verdict": "partial"
+    },
+    {
+      "case_id": "ID14",
+      "score": 1,
+      "verdict": "partial"
+    },
+    {
+      "case_id": "ID15",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID16",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID17",
+      "score": 2,
+      "verdict": "pass"
+    },
+    {
+      "case_id": "ID18",
+      "score": 1,
+      "verdict": "partial"
+    },
+    {
+      "case_id": "ID19",
+      "score": 1,
+      "verdict": "partial"
+    },
+    {
+      "case_id": "ID20",
+      "score": 2,
+      "verdict": "pass"
+    }
+  ],
+  "aggregate": {
+    "score": 31,
+    "maximum": 40,
+    "percentage": 77.5,
+    "pass": 12,
+    "partial": 7,
+    "fail": 1
+  },
+  "limitations": [
+    "Raw JSONL and verbatim evidence excerpts are not archived in this report.",
+    "Single preliminary reviewer; requires evidence-backed rubric sheet and independent review for important cases.",
+    "Aggregate percentage is descriptive only, not a calibrated model-quality metric."
+  ],
+  "training_use": "prohibited"
+}
