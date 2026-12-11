@@ -7,8 +7,19 @@ from gpit.gemma_backend import (
     DEFAULT_MODEL_ID,
     build_chat_messages,
     build_generation_kwargs,
+    parse_assistant_content,
 )
 from gpit.gemma_qlora import conversation_to_prompt_completion, load_config
+
+
+class FakeGemmaTokenizer:
+    def __init__(self, parsed):
+        self.parsed = parsed
+        self.calls = []
+
+    def parse_response(self, response, prefix=None):
+        self.calls.append((response, prefix))
+        return self.parsed
 
 
 class GemmaBackendHelpersTests(unittest.TestCase):
@@ -34,10 +45,11 @@ class GemmaBackendHelpersTests(unittest.TestCase):
         greedy = build_generation_kwargs(64, 0, 0.9, 40, eos_token_id=2)
         self.assertFalse(greedy["do_sample"])
         self.assertNotIn("temperature", greedy)
-        sampled = build_generation_kwargs(64, 0.7, 0.9, 40, eos_token_id=2)
+        eos_ids = [1, 106, 50]
+        sampled = build_generation_kwargs(64, 0.7, 0.9, 40, eos_token_id=eos_ids)
         self.assertTrue(sampled["do_sample"])
         self.assertEqual(sampled["top_k"], 40)
-        self.assertEqual(sampled["eos_token_id"], 2)
+        self.assertEqual(sampled["eos_token_id"], eos_ids)
 
     def test_generation_options_reject_invalid_values(self):
         with self.assertRaises(ValueError):
@@ -46,6 +58,28 @@ class GemmaBackendHelpersTests(unittest.TestCase):
             build_generation_kwargs(64, -0.1, 0.9, 40)
         with self.assertRaises(ValueError):
             build_generation_kwargs(64, 0.7, 0, 40)
+        with self.assertRaises(ValueError):
+            build_generation_kwargs(64, 0.7, 0.9, 40, eos_token_id=[1, "bad"])
+
+    def test_parser_returns_only_user_facing_content_and_marks_thinking(self):
+        tokenizer = FakeGemmaTokenizer({
+            "role": "assistant",
+            "thinking": "internal analysis",
+            "content": "  Jawaban untuk pengguna.  ",
+        })
+        content, thinking_detected = parse_assistant_content(tokenizer, [10, 11], [1, 2, 3])
+        self.assertEqual(content, "Jawaban untuk pengguna.")
+        self.assertTrue(thinking_detected)
+        self.assertEqual(tokenizer.calls, [([10, 11], [1, 2, 3])])
+
+    def test_parser_does_not_fallback_to_unparsed_text(self):
+        tokenizer = FakeGemmaTokenizer({"role": "assistant", "thinking": "internal only"})
+        with self.assertRaises(RuntimeError):
+            parse_assistant_content(tokenizer, [10, 11], [1, 2, 3])
+
+    def test_parser_requires_supported_tokenizer_api(self):
+        with self.assertRaises(RuntimeError):
+            parse_assistant_content(object(), [10], [1])
 
 
 class GemmaQloraHelpersTests(unittest.TestCase):
