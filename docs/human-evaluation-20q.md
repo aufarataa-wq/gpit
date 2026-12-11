@@ -3,9 +3,9 @@
 ## Purpose
 
 This workflow prepares a review sheet for the same 20 prompts used by the
-Gemma baseline. It is designed to compare model outputs using a shared,
-explicit rubric. It does not judge answers automatically and does not alter
-the original inference JSONL.
+Gemma baseline. It compares model outputs with a shared, explicit rubric.
+It does not judge answers automatically and does not alter the original
+inference JSONL.
 
 ## Files
 
@@ -29,7 +29,7 @@ python scripts/prepare_human_evaluation.py \
 ```
 
 For another model, use the same 20 prompts and change the answer path and
-label, for example:
+label:
 
 ```bash
 python scripts/prepare_human_evaluation.py \
@@ -54,8 +54,9 @@ Each dimension is reviewed separately:
 
 For every score, fill in the exact supporting quote or passage in
 `evidence` and explain the decision in `rationale`. Do not assign a score
-based only on fluency, confidence, length, or style. Use `not_applicable`
-only when a dimension genuinely does not apply, and explain why.
+based only on fluency, confidence, length, or style. Use
+`not_applicable` only when a dimension genuinely does not apply, and explain
+why.
 
 Set `overall_verdict` to `pass`, `partial`, or `fail` after reviewing all
 dimensions. Keep the original answer and run metadata intact.
