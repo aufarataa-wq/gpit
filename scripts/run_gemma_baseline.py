@@ -88,6 +88,7 @@ def main() -> int:
                 "output_tokens": result["output_tokens"],
                 "finish_reason": result["finish_reason"],
                 "hit_max_new_tokens": result["hit_max_new_tokens"],
+                "thinking_detected": result["thinking_detected"],
                 "repetition_penalty": args.repetition_penalty,
                 "latency_seconds": round(elapsed, 3),
                 "run_started_utc": run_started,
