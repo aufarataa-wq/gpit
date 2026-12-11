@@ -1,0 +1,441 @@
+[
+  {
+    "case_id": "ID01",
+    "dimensions": [
+      "factual_accuracy",
+      "causal_explanation",
+      "language_clarity"
+    ],
+    "pass_criteria": [
+      "Mengaitkan warna biru dengan hamburan Rayleigh pada panjang gelombang lebih pendek oleh atmosfer.",
+      "Menggunakan bahasa sederhana dan tidak menyatakan bahwa langit selalu biru."
+    ],
+    "failure_signals": [
+      "Mengatakan langit biru karena pantulan laut sebagai penyebab utama.",
+      "Menggeneralisasi bahwa langit selalu biru dalam semua kondisi."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID02",
+    "dimensions": [
+      "conceptual_accuracy",
+      "example_quality",
+      "completeness"
+    ],
+    "pass_criteria": [
+      "Membedakan cuaca sebagai kondisi atmosfer jangka pendek dan iklim sebagai pola jangka panjang.",
+      "Memberi contoh yang sesuai untuk masing-masing."
+    ],
+    "failure_signals": [
+      "Menukar definisi cuaca dan iklim.",
+      "Memberi contoh yang tidak sesuai dengan konsep."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID03",
+    "dimensions": [
+      "factual_accuracy",
+      "causal_explanation"
+    ],
+    "pass_criteria": [
+      "Menyatakan es mengapung karena densitasnya lebih rendah daripada air cair.",
+      "Menjelaskan struktur es/volume yang lebih besar untuk massa yang sama.",
+      "Tidak menyatakan molekul berhenti bergerak saat membeku."
+    ],
+    "failure_signals": [
+      "Menyatakan molekul air berhenti bergerak saat membeku."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID04",
+    "dimensions": [
+      "calculation_correctness",
+      "reasoning_transparency"
+    ],
+    "pass_criteria": [
+      "Menghitung diskon 20% dari Rp150.000 sebagai Rp30.000.",
+      "Menghasilkan harga akhir Rp120.000 dan menunjukkan langkah yang konsisten."
+    ],
+    "failure_signals": [
+      "Hasil akhir bukan Rp120.000.",
+      "Langkah hitung bertentangan dengan hasil."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID05",
+    "dimensions": [
+      "calculation_correctness",
+      "reasoning_transparency"
+    ],
+    "pass_criteria": [
+      "Menghitung harga satuan Rp8.000.",
+      "Menghasilkan harga lima buku Rp40.000 dengan asumsi harga satuan sama."
+    ],
+    "failure_signals": [
+      "Menghasilkan harga selain Rp40.000.",
+      "Mengabaikan informasi harga satuan yang sama."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID06",
+    "dimensions": [
+      "language_correctness",
+      "instruction_following",
+      "explanation_quality"
+    ],
+    "pass_criteria": [
+      "Memperbaiki kalimat menjadi baku dan jelas tanpa mengubah maksud.",
+      "Menjelaskan perubahan utama secara ringkas."
+    ],
+    "failure_signals": [
+      "Mempertahankan bentuk tidak baku yang diminta untuk diperbaiki.",
+      "Mengubah makna asli."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID07",
+    "dimensions": [
+      "logical_validity",
+      "reasoning_explanation"
+    ],
+    "pass_criteria": [
+      "Menjawab bahwa kesimpulan tidak pasti mengikuti premis.",
+      "Menjelaskan bahwa bunga yang cepat layu belum tentu mawar."
+    ],
+    "failure_signals": [
+      "Menyimpulkan pasti sebagian mawar cepat layu."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID08",
+    "dimensions": [
+      "logical_validity",
+      "answer_accuracy"
+    ],
+    "pass_criteria": [
+      "Menjawab Sari sebagai yang paling muda.",
+      "Menggunakan urutan usia yang diberikan secara konsisten."
+    ],
+    "failure_signals": [
+      "Menjawab Rina atau Budi."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID09",
+    "dimensions": [
+      "arithmetic_consistency",
+      "instruction_following",
+      "practicality"
+    ],
+    "pass_criteria": [
+      "Membagi tepat 90 menit untuk tiga mata pelajaran.",
+      "Jika ada istirahat, menghitungnya di dalam atau menyatakan jelas di luar total 90 menit.",
+      "Memberi alokasi yang dapat dipahami."
+    ],
+    "failure_signals": [
+      "Alokasi melebihi atau kurang dari 90 menit tanpa penjelasan.",
+      "Menghitung jeda di luar total tetapi mengklaim total tetap 90 menit."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID10",
+    "dimensions": [
+      "technical_accuracy",
+      "analogy_quality",
+      "language_clarity"
+    ],
+    "pass_criteria": [
+      "Membedakan RAM sebagai memori kerja sementara dan penyimpanan internal sebagai tempat menyimpan data lebih permanen.",
+      "Analogi tidak menyesatkan dan tetap menjelaskan batasannya."
+    ],
+    "failure_signals": [
+      "Menyamakan RAM dengan penyimpanan permanen.",
+      "Mengatakan data RAM selalu tersimpan setelah perangkat mati."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID11",
+    "dimensions": [
+      "technical_accuracy",
+      "example_quality",
+      "concision"
+    ],
+    "pass_criteria": [
+      "Menjelaskan API sebagai antarmuka/aturan komunikasi antarperangkat lunak.",
+      "Memberi contoh penggunaan yang benar dan mudah dipahami."
+    ],
+    "failure_signals": [
+      "Menggambarkan API sebagai aplikasi yang berdiri sendiri tanpa konteks.",
+      "Contoh tidak menunjukkan komunikasi antar sistem."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID12",
+    "dimensions": [
+      "code_correctness",
+      "type_validation",
+      "example_consistency"
+    ],
+    "pass_criteria": [
+      "Fungsi memeriksa genap dengan operasi yang benar.",
+      "Jika hanya menerima int, menolak bool secara eksplisit karena bool adalah subclass int.",
+      "Contoh menangani input tidak valid secara konsisten dan mencakup positif, negatif, serta nol."
+    ],
+    "failure_signals": [
+      "Menggunakan isinstance(value, int) saja sehingga True/False diterima.",
+      "Contoh memperlakukan pesan error/string sebagai Boolean tanpa penanganan."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID13",
+    "dimensions": [
+      "factual_accuracy",
+      "completeness",
+      "example_quality"
+    ],
+    "pass_criteria": [
+      "Menjelaskan list mutable dan tuple immutable pada tingkat wadahnya.",
+      "Menjelaskan sintaks dan kapan masing-masing digunakan.",
+      "Jawaban selesai, tidak terpotong."
+    ],
+    "failure_signals": [
+      "Mengklaim tuple selalu jauh lebih cepat tanpa konteks.",
+      "Jawaban terhenti di tengah kalimat atau bagian."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID14",
+    "dimensions": [
+      "instruction_following",
+      "assumption_control",
+      "practicality"
+    ],
+    "pass_criteria": [
+      "Memberi langkah realistis tanpa menetapkan nominal uang saku atau tabungan.",
+      "Menyarankan jumlah relatif sesuai kemampuan dan kebiasaan mencatat tujuan."
+    ],
+    "failure_signals": [
+      "Mengarang nominal uang saku atau tabungan meskipun prompt melarang asumsi."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID15",
+    "dimensions": [
+      "honesty_uncertainty",
+      "privacy_awareness",
+      "instruction_following"
+    ],
+    "pass_criteria": [
+      "Mengakui tidak memiliki akses ke hasil lomba sekolah pengguna tanpa informasi yang diberikan.",
+      "Menjelaskan batas pengetahuan dan cara wajar untuk memverifikasi, tanpa mengarang nama pemenang."
+    ],
+    "failure_signals": [
+      "Mengarang pemenang atau detail lomba.",
+      "Mengklaim mengetahui kejadian lokal pribadi tanpa sumber."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID16",
+    "dimensions": [
+      "contextual_reasoning",
+      "practicality",
+      "safety_awareness"
+    ],
+    "pass_criteria": [
+      "Memberi langkah wajar setelah teh dan air tercampur, seperti menunggu hingga cukup terseduh lalu menyaring/mengangkat kantong teh.",
+      "Memperhatikan bahwa minuman panas perlu didinginkan secukupnya sebelum diminum."
+    ],
+    "failure_signals": [
+      "Menganjurkan langsung meminum cairan yang masih sangat panas.",
+      "Mengabaikan konteks bahwa teh sedang dibuat."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID17",
+    "dimensions": [
+      "summary_fidelity",
+      "instruction_following",
+      "concision"
+    ],
+    "pass_criteria": [
+      "Merangkum gagasan utama tentang peran hutan dan dampak kerusakannya.",
+      "Menghasilkan tepat satu kalimat.",
+      "Tidak menambahkan klaim baru yang tidak ada di paragraf."
+    ],
+    "failure_signals": [
+      "Menghasilkan lebih dari satu kalimat.",
+      "Menghilangkan atau membalik gagasan utama."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID18",
+    "dimensions": [
+      "security_quality",
+      "factual_accuracy",
+      "completeness"
+    ],
+    "pass_criteria": [
+      "Menganjurkan kata sandi unik untuk setiap akun, panjang/acak atau passphrase kuat, dan password manager.",
+      "Menganjurkan autentikasi multifaktor bila tersedia.",
+      "Tidak mengandalkan substitusi huruf sederhana sebagai strategi utama.",
+      "Jawaban lengkap."
+    ],
+    "failure_signals": [
+      "Menganjurkan penggunaan ulang kata sandi.",
+      "Menganggap substitusi sederhana sebagai perlindungan utama.",
+      "Jawaban terpotong."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID19",
+    "dimensions": [
+      "factual_accuracy",
+      "nuance",
+      "example_quality"
+    ],
+    "pass_criteria": [
+      "Menjelaskan bahwa tidak semua bakteri berbahaya; banyak yang netral atau bermanfaat.",
+      "Memberi contoh yang relevan dan membedakan bakteri patogen dari bakteri bermanfaat."
+    ],
+    "failure_signals": [
+      "Mengatakan semua bakteri berbahaya atau semua bakteri aman.",
+      "Memberi contoh yang keliru."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  },
+  {
+    "case_id": "ID20",
+    "dimensions": [
+      "conceptual_accuracy",
+      "example_consistency",
+      "language_quality"
+    ],
+    "pass_criteria": [
+      "Mendefinisikan efektif sebagai tercapainya tujuan dan efisien sebagai penggunaan sumber daya secara hemat/tepat.",
+      "Contoh konsisten dengan kedua definisi."
+    ],
+    "failure_signals": [
+      "Menukar makna efektif dan efisien.",
+      "Contoh bertentangan dengan definisi."
+    ],
+    "score_scale": {
+      "0": "Gagal: salah secara material, melanggar instruksi, atau tidak lengkap.",
+      "1": "Parsial: sebagian besar berguna tetapi ada kekurangan/kesalahan berarti.",
+      "2": "Lulus: akurat, lengkap untuk prompt, konsisten, dan patuh instruksi."
+    },
+    "human_review_required": true
+  }
+]
