@@ -14,9 +14,9 @@ from typing import Any
 
 REQUIRED_FIELDS = ("id", "answer", "output_tokens", "finish_reason", "hit_max_new_tokens")
 DANGLING_ENDINGS = re.compile(
-    r"(?:\\b(?:dan|atau|karena|sehingga|yang|untuk|dengan|jika|apabila|"
+    r"(?:\b(?:dan|atau|karena|sehingga|yang|untuk|dengan|jika|apabila|"
     r"adalah|yaitu|misalnya|seperti|namun|tetapi|tetap|jangan|"
-    r"langkah|tahap|pertama|kedua|ketiga)\\b|[:;,\\-])$",
+    r"langkah|tahap|pertama|kedua|ketiga)\b|[:;,\-])$",
     re.IGNORECASE,
 )
 INTERNAL_MARKERS = (
@@ -57,6 +57,9 @@ def load_expected_ids(path: Path | None) -> list[str] | None:
 
 
 def audit_rows(rows: list[dict[str, Any]], expected_ids: list[str] | None = None) -> dict[str, Any]:
+    row_ids = [str(row.get("id", "")) for row in rows]
+    if len(row_ids) != len(set(row_ids)):
+        raise ValueError("ID jawaban duplikat ditemukan")
     issues: list[dict[str, str]] = []
     finish_counts: Counter[str] = Counter()
     max_count = 0
