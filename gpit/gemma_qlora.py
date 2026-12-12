@@ -57,7 +57,7 @@ def split_conversations(conversations, eval_ratio=0.1, seed=42):
 
 
 def _normalize_text(value):
-    return re.sub(r"\\s+", " ", value.casefold()).strip()
+    return re.sub(r"\s+", " ", value.casefold()).strip()
 
 
 def find_heldout_prompt_leaks(conversations, benchmark_path):
@@ -191,7 +191,7 @@ def main():
         bias="none",
         target_modules=config["target_modules"],
         exclude_modules=config.get(
-            "exclude_modules", r"model\\.(vision_tower|audio_tower)\\..*"
+            "exclude_modules", r"model\.(vision_tower|audio_tower)\..*"
         ),
         task_type="CAUSAL_LM",
     )
@@ -250,7 +250,7 @@ def main():
         "dataset_manifest": str(Path(args.manifest)),
     }
     Path(args.output_dir, "gpit_training_metadata.json").write_text(
-        json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps(metadata, ensure_ascii=False, indent=2))
