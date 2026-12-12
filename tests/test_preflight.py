@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gpit.preflight import run_preflight
+from gpit.preflight import estimate_parameters, run_preflight
 
 
 class PreflightTests(unittest.TestCase):
@@ -26,6 +26,11 @@ class PreflightTests(unittest.TestCase):
             "gradient_accumulation_steps": 1, "learning_rate": 0.001
         }), encoding="utf-8")
         return manifest, config
+
+    def test_parameter_estimate_counts_tied_embedding_only_once(self):
+        config = {"vocab_size": 6202, "block_size": 512, "n_layer": 7,
+                  "n_head": 6, "n_embd": 384}
+        self.assertEqual(estimate_parameters(config), 15_000_192)
 
     def test_hold_source_blocks_preflight_and_never_authorizes_training(self):
         with tempfile.TemporaryDirectory() as folder:
