@@ -6,7 +6,9 @@ Manifest: unchanged
 
 ## Objective
 
-**Gemma (`google/gemma-4-E4B-it`) is the foundation model for the main GPIT track.** The planned adaptation method is QLoRA using a separately reviewed conversational SFT corpus. This document covers only selection and approval of that new SFT corpus. It does not change the foundation model or authorize training.\n\nThe six legacy dataset groups are outside this pipeline: they are not inputs, prerequisites, dependencies, or blockers for Gemma-based GPIT. They must not be imported into this SFT corpus. Candidate discovery is not permission to download, preprocess, or train.
+**Gemma (`google/gemma-4-E4B-it`) is the foundation model for the main GPIT track.** The planned adaptation method is QLoRA using a separately reviewed conversational SFT corpus. This document covers only selection and approval of that new SFT corpus. It does not change the foundation model or authorize training.
+
+The six legacy dataset groups are outside this pipeline: they are not inputs, prerequisites, dependencies, or blockers for Gemma-based GPIT. They must not be imported into this SFT corpus. Candidate discovery is not permission to download, preprocess, or train.
 
 ## First candidate for review: OpenAssistant OASST1
 
