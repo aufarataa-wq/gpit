@@ -1,12 +1,15 @@
 """Fail-closed QLoRA SFT entry point for the GPIT Gemma 4 adapter.
 
-Training is blocked unless gpit.data.load_conversations confirms that the exact
-JSONL path is approved in the manifest for conversational_sft use.
+Conversation-level splitting keeps every turn from one source conversation in
+exactly one split. The held-out Gemma baseline prompts are checked before
+training to prevent accidental evaluation contamination.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import random
+import re
 from pathlib import Path
 
 from gpit.data import load_conversations
@@ -38,6 +41,53 @@ def conversation_to_prompt_completion(conversation: list[dict[str, str]]):
     return examples
 
 
+def split_conversations(conversations, eval_ratio=0.1, seed=42):
+    """Split whole conversations deterministically, never individual turns."""
+    if not 0.0 < float(eval_ratio) < 1.0:
+        raise ValueError("eval_ratio must be strictly between 0 and 1")
+    if len(conversations) < 2:
+        raise ValueError("At least two distinct conversations are required for train/eval split")
+    indices = list(range(len(conversations)))
+    random.Random(int(seed)).shuffle(indices)
+    eval_count = min(len(indices) - 1, max(1, round(len(indices) * float(eval_ratio))))
+    eval_indices = set(indices[:eval_count])
+    train = [item for index, item in enumerate(conversations) if index not in eval_indices]
+    evaluation = [item for index, item in enumerate(conversations) if index in eval_indices]
+    return train, evaluation
+
+
+def _normalize_text(value):
+    return re.sub(r"\\s+", " ", value.casefold()).strip()
+
+
+def find_heldout_prompt_leaks(conversations, benchmark_path):
+    """Return baseline IDs whose exact normalized prompts occur in SFT messages."""
+    benchmark = Path(benchmark_path)
+    if not benchmark.is_file():
+        raise FileNotFoundError(f"Held-out benchmark file not found: {benchmark}")
+    prompts = {}
+    for line_number, line in enumerate(benchmark.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid benchmark JSON at line {line_number}") from exc
+        if not isinstance(row, dict) or not isinstance(row.get("prompt"), str) or not row["prompt"].strip():
+            raise ValueError(f"Benchmark line {line_number} must contain a non-empty prompt")
+        prompts[str(row.get("id", line_number))] = _normalize_text(row["prompt"])
+    corpus_text = {
+        _normalize_text(message["content"])
+        for conversation in conversations
+        for message in conversation
+        if isinstance(message, dict) and isinstance(message.get("content"), str)
+    }
+    return sorted(
+        benchmark_id for benchmark_id, prompt in prompts.items()
+        if prompt in corpus_text
+    )
+
+
 def load_config(path: str | Path) -> dict:
     config = json.loads(Path(path).read_text(encoding="utf-8"))
     required = ("model_id", "max_length", "rank", "alpha", "target_modules", "training")
@@ -56,6 +106,9 @@ def main():
     parser.add_argument("--config", default="configs/gemma4-e4b-qlora.json")
     parser.add_argument("--data", required=True, help="Approved multi-turn conversation JSONL")
     parser.add_argument("--manifest", default="data/manifest.json")
+    parser.add_argument("--benchmark", default="eval/gemma_baseline_questions.jsonl")
+    parser.add_argument("--eval-ratio", type=float, default=0.1)
+    parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", default="checkpoints/gemma4-e4b-gpit-adapter")
     parser.add_argument("--epochs", type=float)
     parser.add_argument("--max-samples", type=int)
@@ -66,23 +119,45 @@ def main():
     # This call enforces exact-path manifest registration, qualified-adult review,
     # approved=true, and explicit model_training scope before any model is loaded.
     conversations = load_conversations(args.data, args.manifest)
-    examples = [
+    leaks = find_heldout_prompt_leaks(conversations, args.benchmark)
+    if leaks:
+        raise ValueError(
+            "SFT data contains held-out Gemma baseline prompts: "
+            + ", ".join(leaks)
+            + ". Remove these records from training data; do not alter the benchmark."
+        )
+    train_conversations, eval_conversations = split_conversations(
+        conversations, eval_ratio=args.eval_ratio, seed=args.seed
+    )
+    train_examples = [
         example
-        for conversation in conversations
+        for conversation in train_conversations
+        for example in conversation_to_prompt_completion(conversation)
+    ]
+    eval_examples = [
+        example
+        for conversation in eval_conversations
         for example in conversation_to_prompt_completion(conversation)
     ]
     if args.max_samples is not None:
-        if args.max_samples < 2:
-            parser.error("--max-samples must be at least 2")
-        examples = examples[:args.max_samples]
-    if len(examples) < 2:
-        raise ValueError("At least two assistant-turn examples are required for train/eval split")
+        if args.max_samples < 1:
+            parser.error("--max-samples must be at least 1")
+        train_examples = train_examples[:args.max_samples]
+    if not train_examples or not eval_examples:
+        raise ValueError("Both train and evaluation splits must contain assistant-turn examples")
 
     report = {
-        "status": "dataset_approval_and_format_validated",
+        "status": "dataset_approval_split_and_format_validated",
         "model_id": config.get("model_id", DEFAULT_MODEL_ID),
         "source_conversations": len(conversations),
-        "assistant_turn_examples": len(examples),
+        "train_conversations": len(train_conversations),
+        "evaluation_conversations": len(eval_conversations),
+        "train_assistant_turn_examples": len(train_examples),
+        "evaluation_assistant_turn_examples": len(eval_examples),
+        "heldout_prompt_leaks": [],
+        "split_strategy": "conversation_level_deterministic",
+        "split_seed": args.seed,
+        "evaluation_ratio": args.eval_ratio,
         "max_sequence_length": int(config["max_length"]),
         "training_started": False,
         "output_dir": args.output_dir,
@@ -116,12 +191,13 @@ def main():
         bias="none",
         target_modules=config["target_modules"],
         exclude_modules=config.get(
-            "exclude_modules", r"model\.(vision_tower|audio_tower)\..*"
+            "exclude_modules", r"model\\.(vision_tower|audio_tower)\\..*"
         ),
         task_type="CAUSAL_LM",
     )
 
-    dataset = Dataset.from_list(examples).train_test_split(test_size=0.1, seed=42)
+    train_dataset = Dataset.from_list(train_examples)
+    eval_dataset = Dataset.from_list(eval_examples)
     training = config["training"]
     epochs = args.epochs if args.epochs is not None else float(training["epochs"])
     training_args = SFTConfig(
@@ -152,8 +228,8 @@ def main():
     trainer = SFTTrainer(
         model=model_id,
         args=training_args,
-        train_dataset=dataset["train"],
-        eval_dataset=dataset["test"],
+        train_dataset=train_dataset,
+        eval_dataset=eval_dataset,
         processing_class=processor.tokenizer,
         quantization_config=quantization_config,
         peft_config=peft_config,
@@ -174,7 +250,7 @@ def main():
         "dataset_manifest": str(Path(args.manifest)),
     }
     Path(args.output_dir, "gpit_training_metadata.json").write_text(
-        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n",
         encoding="utf-8",
     )
     print(json.dumps(metadata, ensure_ascii=False, indent=2))
