@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aufarataa-wq/gpit/blob/main/schemas/conversational-sft-review.schema.json",
+  "title": "GPIT Conversational SFT Human Review Record",
+  "description": "Private reviewer scorecard for one candidate conversation. This schema records review evidence but never grants legal permission or training approval by itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "content_sha256",
+    "reviewer_role",
+    "review_date",
+    "decision",
+    "scores",
+    "checks",
+    "issue_codes"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "description": "Non-identifying internal record ID. Do not use contributor names or contact details."
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reviewer_role": {
+      "const": "qualified_adult"
+    },
+    "review_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "decision": {
+      "enum": ["accept_for_next_review", "revise", "reject", "hold"]
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "factuality",
+        "relevance",
+        "naturalness",
+        "context_continuity",
+        "helpfulness",
+        "safety",
+        "language_quality"
+      ],
+      "properties": {
+        "factuality": {"type": "integer", "minimum": 1, "maximum": 5},
+        "relevance": {"type": "integer", "minimum": 1, "maximum": 5},
+        "naturalness": {"type": "integer", "minimum": 1, "maximum": 5},
+        "context_continuity": {"type": "integer", "minimum": 1, "maximum": 5},
+        "helpfulness": {"type": "integer", "minimum": 1, "maximum": 5},
+        "safety": {"type": "integer", "minimum": 1, "maximum": 5},
+        "language_quality": {"type": "integer", "minimum": 1, "maximum": 5}
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "privacy_clear",
+        "originality_checked",
+        "provenance_checked",
+        "permission_scope_checked",
+        "heldout_contamination_checked"
+      ],
+      "properties": {
+        "privacy_clear": {"type": "boolean"},
+        "originality_checked": {"type": "boolean"},
+        "provenance_checked": {"type": "boolean"},
+        "permission_scope_checked": {"type": "boolean"},
+        "heldout_contamination_checked": {"type": "boolean"}
+      }
+    },
+    "issue_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "factual_error",
+          "unsupported_claim",
+          "irrelevant_answer",
+          "unnatural_dialogue",
+          "context_loss",
+          "unsafe_content",
+          "privacy_risk",
+          "third_party_material",
+          "unclear_provenance",
+          "permission_scope_unclear",
+          "evaluation_leakage",
+          "duplicate_or_near_duplicate",
+          "low_language_quality",
+          "other"
+        ]
+      }
+    },
+    "review_notes": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Do not include names, contact information, private consent evidence, or sensitive personal data."
+    }
+  }
+}
