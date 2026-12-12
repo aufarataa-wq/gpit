@@ -13,8 +13,9 @@ def estimate_parameters(config: dict) -> int:
     width = int(config["n_embd"])
     layers = int(config["n_layer"])
     block = int(config["block_size"])
-    # Token + position embeddings, attention/MLP blocks, final norm and LM head.
-    return vocab * width + block * width + layers * (12 * width * width + 13 * width) + width + vocab * width
+    # The LM head is tied to the token embedding, so count that matrix once.
+    # Each LayerNorm has weight and bias; the final norm therefore contributes 2 * width.
+    return vocab * width + block * width + layers * (12 * width * width + 13 * width) + 2 * width
 
 
 def run_preflight(manifest_path="data/manifest.json", config_path="configs/small.json",
