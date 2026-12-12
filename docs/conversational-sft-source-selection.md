@@ -6,7 +6,7 @@ Manifest: unchanged
 
 ## Objective
 
-Create a separate, traceable conversational supervised-fine-tuning (SFT) corpus for the Gemma QLoRA experiment. The six existing external dataset groups remain HOLD and must not be repurposed. Candidate discovery is not permission to download, preprocess, or train.
+**Gemma (`google/gemma-4-E4B-it`) is the foundation model for the main GPIT track.** The planned adaptation method is QLoRA using a separately reviewed conversational SFT corpus. This document covers only selection and approval of that new SFT corpus. It does not change the foundation model or authorize training.\n\nThe six legacy dataset groups are outside this pipeline: they are not inputs, prerequisites, dependencies, or blockers for Gemma-based GPIT. They must not be imported into this SFT corpus. Candidate discovery is not permission to download, preprocess, or train.
 
 ## First candidate for review: OpenAssistant OASST1
 
@@ -30,7 +30,7 @@ Reasons:
 4. The intended use includes preprocessing, model training, adapter/checkpoint storage, and possibly checkpoint distribution. Each must be assessed against the license and applicable obligations.
 5. No source hashes, selected record IDs, filtering report, or qualified-adult review decision exist yet.
 
-No files have been downloaded and no candidate has been added to `data/manifest.json`. The machine-readable candidate register at `data/candidates/conversational_sft_candidates.json` is informational only and is not consumed by the trainer or preflight.
+No candidate files have been downloaded and no candidate has been added to `data/manifest.json`. The machine-readable candidate register at `data/candidates/conversational_sft_candidates.json` is informational only and is not consumed by the trainer or preflight. The Gemma foundation remains the selected base; only the new, separately approved `conversational_sft` source can later enter the QLoRA data path.
 
 ## Alternative: GPIT-authored conversations
 
@@ -65,6 +65,6 @@ Because this project is being conducted by a minor, any contributor recruitment,
 
 - Never change a HOLD status merely to make CI or preflight pass.
 - Never treat a dataset card badge, successful parser test, or maintainer reply alone as legal approval.
-- Never mix candidate data with the six unresolved source groups.
+- Never mix this candidate corpus with any legacy dataset group; those groups are outside the Gemma SFT pipeline.
 - Never run training while the SFT source count or approved source count is zero.
-- Keep model download, weight loading, and training disabled during source review.
+- Keep Gemma model download, weight loading, and QLoRA training disabled during source review.
