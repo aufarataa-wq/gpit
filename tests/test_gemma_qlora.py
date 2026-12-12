@@ -51,7 +51,7 @@ class GemmaQloraSplitTests(unittest.TestCase):
             benchmark = Path(folder) / "benchmark.jsonl"
             benchmark.write_text(json.dumps({
                 "id": "HOLD01", "prompt": "Apa perbedaan cuaca dan iklim?"
-            }) + "\\n", encoding="utf-8")
+            }) + "\n", encoding="utf-8")
             rows = [[
                 {"role": "user", "content": "  APA PERBEDAAN cuaca dan iklim? "},
                 {"role": "assistant", "content": "Penjelasan."},
@@ -63,7 +63,7 @@ class GemmaQloraSplitTests(unittest.TestCase):
             benchmark = Path(folder) / "benchmark.jsonl"
             benchmark.write_text(json.dumps({
                 "id": "HOLD02", "prompt": "Pertanyaan evaluasi terpisah"
-            }) + "\\n", encoding="utf-8")
+            }) + "\n", encoding="utf-8")
             self.assertEqual(find_heldout_prompt_leaks([conversation("data")], benchmark), [])
 
 
