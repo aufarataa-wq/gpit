@@ -6,6 +6,7 @@ from pathlib import Path
 from gpit.gemma_qlora import (
     conversation_to_prompt_completion,
     find_heldout_prompt_leaks,
+    load_config,
     split_conversations,
 )
 
@@ -45,6 +46,8 @@ class GemmaQloraSplitTests(unittest.TestCase):
         self.assertEqual(examples[0]["prompt"][-1]["role"], "user")
         self.assertEqual(examples[1]["prompt"][-1]["role"], "user")
         self.assertEqual(examples[1]["completion"][0]["content"], "Jawaban multi nomor 1")
+        self.assertEqual(examples[0]["completion"][0]["role"], "assistant")
+        self.assertEqual(examples[1]["prompt"][-2]["role"], "assistant")
 
     def test_detects_exact_heldout_benchmark_prompt_leak(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -65,6 +68,35 @@ class GemmaQloraSplitTests(unittest.TestCase):
                 "id": "HOLD02", "prompt": "Pertanyaan evaluasi terpisah"
             }) + "\n", encoding="utf-8")
             self.assertEqual(find_heldout_prompt_leaks([conversation("data")], benchmark), [])
+
+    def test_loads_current_gemma_qlora_config(self):
+        config = load_config("configs/gemma4-e4b-qlora.json")
+        self.assertEqual(config["model_id"], "google/gemma-4-E4B-it")
+        self.assertEqual(config["rank"], 16)
+        self.assertGreater(config["training"]["learning_rate"], 0)
+
+    def test_rejects_incomplete_training_config(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "invalid.json"
+            path.write_text(json.dumps({
+                "model_id": "example/model",
+                "max_length": 1024,
+                "rank": 8,
+                "alpha": 16,
+                "target_modules": ["q_proj"],
+                "training": {"epochs": 1},
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "QLoRA training config missing"):
+                load_config(path)
+
+    def test_rejects_invalid_target_module_entries(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "invalid.json"
+            config = json.loads(Path("configs/gemma4-e4b-qlora.json").read_text(encoding="utf-8"))
+            config["target_modules"] = ["q_proj", ""]
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "target_modules entries"):
+                load_config(path)
 
 
 if __name__ == "__main__":
