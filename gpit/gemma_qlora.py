@@ -206,7 +206,7 @@ def main():
     import torch
     from datasets import Dataset
     from peft import LoraConfig
-    from transformers import AutoProcessor, BitsAndBytesConfig
+    from transformers import AutoModelForMultimodalLM, AutoProcessor, BitsAndBytesConfig
     from trl import SFTConfig, SFTTrainer
 
     if not torch.cuda.is_available():
@@ -239,6 +239,15 @@ def main():
     if tokenizer is None or not getattr(tokenizer, "chat_template", None):
         raise RuntimeError("Gemma processor tokenizer must provide a chat_template for conversational SFT.")
 
+    model = AutoModelForMultimodalLM.from_pretrained(
+        config["model_id"],
+        dtype=compute_dtype,
+        device_map="auto",
+        quantization_config=quantization_config,
+    )
+    if hasattr(model, "config") and hasattr(model.config, "use_cache"):
+        model.config.use_cache = False
+
     training_args = SFTConfig(
         output_dir=str(output_dir),
         max_length=int(config["max_length"]),
@@ -261,17 +270,12 @@ def main():
         fp16=not bf16,
         gradient_checkpointing=True,
         completion_only_loss=True,
-        model_init_kwargs={
-            "dtype": compute_dtype,
-            "device_map": "auto",
-            "quantization_config": quantization_config,
-        },
         push_to_hub=False,
         report_to="none",
     )
 
     trainer = SFTTrainer(
-        model=config["model_id"],
+        model=model,
         args=training_args,
         train_dataset=Dataset.from_list(train_examples),
         eval_dataset=Dataset.from_list(eval_examples),
