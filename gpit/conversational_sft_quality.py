@@ -14,7 +14,7 @@ from pathlib import Path
 EMAIL_RE = re.compile(r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", re.I)
 PHONE_RE = re.compile(r"(?<!\\w)(?:\\+?62|0)\\d[\\d .()-]{7,}\\d(?!\\w)")
 CREDENTIAL_RE = re.compile(r"(?i)\\b(api[_ -]?key|password|passwd|secret|access[_ -]?token)\\s*[:=]\\s*\\S+")
-PLACEHOLDER_RE = re.compile(r"(?i)\\b(todo|tbd|lorem ipsum|insert answer here|[your name])\\b")
+PLACEHOLDER_RE = re.compile(r"(?i)\\b(todo|tbd|lorem ipsum|insert answer here|your name)\\b")
 ALLOWED_ROLES = {"system", "user", "assistant"}
 
 
