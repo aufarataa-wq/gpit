@@ -53,7 +53,7 @@ class ConversationalSFTQualityTests(unittest.TestCase):
                 {"role": "user", "content": "Apa itu gravitasi?"},
                 {"role": "assistant", "content": "Gravitasi adalah interaksi yang menyebabkan benda bermassa saling tarik-menarik."},
             ]}
-            original = json.dumps(row, ensure_ascii=False) + "\\n"
+            original = json.dumps(row, ensure_ascii=False) + "\n"
             path.write_text(original, encoding="utf-8")
             report = audit_jsonl(path)
             self.assertEqual(report["records"], 1)
@@ -70,7 +70,7 @@ class ConversationalSFTQualityTests(unittest.TestCase):
                 {"role": "assistant", "content": "Atom adalah unit dasar materi."},
             ]}
             line = json.dumps(row, ensure_ascii=False)
-            path.write_text(line + "\\n" + line + "\\n" + "{broken\\n", encoding="utf-8")
+            path.write_text(line + "\n" + line + "\n" + "{broken\n", encoding="utf-8")
             report = audit_jsonl(path)
             self.assertEqual(report["duplicate_records"], 1)
             self.assertEqual(report["malformed_lines"], 1)
