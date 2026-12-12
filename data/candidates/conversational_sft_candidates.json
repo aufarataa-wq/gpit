@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "policy": "candidate_only_not_training_approval",
+  "candidates": [
+    {
+      "id": "openassistant-oasst1",
+      "name": "OpenAssistant Conversations Dataset (OASST1)",
+      "url": "https://huggingface.co/datasets/OpenAssistant/oasst1",
+      "immutable_revision": "cdc771654ed9e7ad1b4cf4d94ae38272daa48437",
+      "license_declared_by_dataset_card": "Apache-2.0",
+      "candidate_purpose": "conversational_sft",
+      "status": "HOLD",
+      "approved": false,
+      "downloaded": false,
+      "training_authorized": false,
+      "known_scope": {
+        "messages": 161443,
+        "languages_claimed_by_dataset_card": 35,
+        "ready_export_messages": 88838,
+        "ready_export_trees": 10364
+      },
+      "unresolved_checks": [
+        "Verify the exact LICENSE file at the pinned revision and its relationship to every included contribution.",
+        "Measure Indonesian-language records from the pinned ready export; do not assume the dataset-level language list implies sufficient Indonesian coverage.",
+        "Inspect language labels, review_result, deleted, tree_state, and quality metadata; exclude spam, deleted, low-quality, or ambiguous records.",
+        "Review contributor terms, privacy, personal-data exposure, and any third-party content concerns for the exact subset.",
+        "Confirm that the intended processing, model training, adapter/checkpoint storage, and any planned checkpoint distribution comply with the license and applicable obligations.",
+        "Record source-file hashes, exact selected record IDs, filtering code/version, and attribution notices.",
+        "Obtain a qualified adult review and a documented decision for this exact subset and purpose."
+      ],
+      "evidence": [
+        "https://huggingface.co/datasets/OpenAssistant/oasst1",
+        "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/cdc771654ed9e7ad1b4cf4d94ae38272daa48437/README.md",
+        "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/cdc771654ed9e7ad1b4cf4d94ae38272daa48437/LICENSE"
+      ],
+      "notes": "Promising multilingual conversation candidate, not CC0. The dataset card declares Apache-2.0 and describes a human-generated corpus. This declaration is not a substitute for checking the exact license text, contributor/privacy issues, Indonesian subset quality, and downstream checkpoint obligations. This record is deliberately separate from data/manifest.json and cannot pass the training preflight."
+    }
+  ]
+}
